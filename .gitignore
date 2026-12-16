@@ -1,0 +1,54 @@
+# Python & Virtual Environments
+venv/
+.venv/
+env/
+ENV/
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+build/
+dist/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Environment Variables, Secrets & Private Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.pfx
+*.p12
+*.ppk
+credentials.json
+secrets.json
+secrets.yaml
+secrets.yml
+.secrets*
+*api_key*
+*aws_credentials*
+.aws/
+
+# Flask, Gunicorn & Logs
+instance/
+*.db
+*.sqlite3
+*.sock
+*.pid
+*.log
+logs/
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Sign In | Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-stage {
+    min-height: 74vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1300px;
+    padding: 20px 0;
+  }
+
+  .auth-card-3d {
+    position: relative;
+    width: 100%;
+    max-width: 470px;
+    padding: 36px 34px;
+    border-radius: 26px;
+    background: linear-gradient(150deg, rgba(20, 23, 46, 0.9), rgba(9, 10, 22, 0.96));
+    border: 1.5px solid rgba(245, 197, 24, 0.36);
+    box-shadow: 0 32px 75px rgba(0, 0, 0, 0.78), 0 0 40px rgba(245, 197, 24, 0.14);
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease;
+    overflow: hidden;
+  }
+
+  .auth-card-3d::before {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -60%;
+    width: 220%;
+    height: 220%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(245, 197, 24, 0.15) 60deg, transparent 120deg);
+    animation: rotateAura 10s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes rotateAura {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
+  .auth-inner {
+    position: relative;
+    z-index: 2;
+    transform: translateZ(20px);
+  }
+
+  .field-group {
+    margin-bottom: 18px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin-bottom: 7px;
+    letter-spacing: 0.4px;
+  }
+
+  .auth-input {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 13px;
+    background: rgba(5, 6, 14, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.96rem;
+    outline: none;
+    transition: all 0.28s ease;
+  }
+
+  .auth-input:focus {
+    border-color: var(--gold-primary);
+    box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.2);
+    transform: translateY(-2px);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-stage">
+  <div class="auth-card-3d" id="auth-card-3d" data-3d-reveal>
+    <div class="auth-inner">
+      <div style="text-align:center; margin-bottom:24px;">
+        <div class="brand-3d-emblem" style="margin:0 auto 14px; width:54px; height:54px; font-size:24px;">&#9733;</div>
+        <h1 style="font-family:'Cinzel',serif; font-size:1.85rem; color:var(--gold-bright);">Welcome Back</h1>
+        <p style="font-size:0.9rem; color:var(--text-secondary); margin-top:4px;">
+          Sign in to unlock 3D seat selection &amp; your VIP passes
+        </p>
+      </div>
+
+      <form method="POST" action="{{ url_for('login', next=request.args.get('next', '')) }}">
+        <div class="field-group">
+          <label class="field-label" for="email">Email Address</label>
+          <input class="auth-input" type="email" id="email" name="email" placeholder="alex@example.com" required />
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="password">Password</label>
+          <input class="auth-input" type="password" id="password" name="password" placeholder="Enter your password" required />
+        </div>
+
+        <button type="submit" class="btn-magic" style="width:100%; margin-top:6px;">
+          &#127915; Enter Movie Magic
+        </button>
+      </form>
+
+      <div style="text-align:center; margin-top:20px; font-size:0.88rem; color:var(--text-secondary);">
+        New to Movie Magic?
+        <a href="{{ url_for('register') }}" style="color:var(--gold-primary); font-weight:700; text-decoration:none;">
+          Create a VIP Account &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const card = document.getElementById("auth-card-3d");
+  if (card) {
+    card.addEventListener("mousemove", (e) => {
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.transform = `perspective(1200px) rotateX(${-y * 10}deg) rotateY(${x * 12}deg)`;
+    });
+    card.addEventListener("mouseleave", () => {
+      card.style.transform = "";
+    });
+  }
+</script>
+{% endblock %}

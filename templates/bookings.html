@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}My 3D Tickets | Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tickets-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 26px;
+  }
+
+  .tickets-stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 24px;
+    perspective: 1400px;
+  }
+
+  .ticket-stub-3d {
+    position: relative;
+    border-radius: 24px;
+    padding: 24px;
+    background: linear-gradient(150deg, rgba(24, 24, 50, 0.94), rgba(9, 10, 22, 0.98));
+    border: 1.5px solid rgba(245, 197, 24, 0.42);
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.72);
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease, box-shadow 0.3s ease;
+    overflow: hidden;
+  }
+
+  .ticket-stub-3d.cancelled {
+    opacity: 0.65;
+    border-color: rgba(148, 163, 184, 0.28);
+  }
+
+  .ticket-stub-3d:hover {
+    box-shadow: 0 32px 72px rgba(0, 0, 0, 0.85), 0 0 32px rgba(245, 197, 24, 0.2);
+  }
+
+  .stub-tear {
+    margin: 18px 0;
+    border-top: 2px dashed rgba(245, 197, 24, 0.3);
+    position: relative;
+  }
+
+  .stub-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    font-size: 0.88rem;
+  }
+
+  .stub-label {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-secondary);
+  }
+
+  .status-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+  }
+
+  .status-CONFIRMED {
+    background: rgba(16, 185, 129, 0.18);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    color: #6ee7b7;
+  }
+
+  .status-CANCELLED {
+    background: rgba(225, 29, 72, 0.18);
+    border: 1px solid rgba(244, 63, 94, 0.45);
+    color: #fda4af;
+  }
+
+  @media (max-width: 480px) {
+    .tickets-stack { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tickets-header" data-3d-reveal>
+  <div>
+    <h1 style="font-family:'Cinzel',serif; font-size:clamp(1.7rem, 3vw, 2.3rem); color:var(--gold-bright);">
+      My 3D Collectible Passes
+    </h1>
+    <p style="color:var(--text-secondary); margin-top:4px;">
+      Live bookings stored in <strong>Amazon DynamoDB</strong> for {{ current_user.email }}
+    </p>
+  </div>
+  <a href="{{ url_for('index') }}" class="btn-magic">+ Book Another Movie</a>
+</div>
+
+{% if bookings %}
+  <div class="tickets-stack">
+    {% for b in bookings %}
+      <article class="ticket-stub-3d {% if b.status == 'CANCELLED' %}cancelled{% endif %}" data-3d-reveal>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+          <span style="font-family:'JetBrains Mono',monospace; font-size:0.86rem; font-weight:700; color:var(--gold-primary);">
+            {{ b.booking_id }}
+          </span>
+          <span class="status-pill status-{{ b.status }}">{{ b.status }}</span>
+        </div>
+
+        <h2 style="font-family:'Cinzel',serif; font-size:1.35rem; color:#fff; margin:12px 0 4px;">
+          {{ b.movie_title }}
+        </h2>
+        <div style="font-size:0.84rem; color:#cbd5e1;">
+          &#127963; {{ b.theater_name }} &bull; {{ b.location }}
+        </div>
+
+        <div class="stub-tear"></div>
+
+        <div class="stub-grid">
+          <div>
+            <div class="stub-label">Showtime</div>
+            <strong style="color:var(--gold-bright);">{{ b.showtime }}</strong>
+          </div>
+          <div>
+            <div class="stub-label">Seats ({{ b.seat_count }})</div>
+            <strong style="color:#38bdf8; font-family:'JetBrains Mono',monospace;">{{ b.seats|join(', ') }}</strong>
+          </div>
+          <div>
+            <div class="stub-label">Total Paid</div>
+            <strong style="color:#6ee7b7;">${{ "%.2f"|format(b.total_amount) }}</strong>
+          </div>
+          <div>
+            <div class="stub-label">Booked On</div>
+            <span style="color:#94a3b8; font-size:0.8rem;">{{ b.booked_at }}</span>
+          </div>
+        </div>
+
+        <div style="margin-top:18px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <a href="{{ url_for('booking_confirmation', booking_id=b.booking_id) }}" class="btn-glass" style="padding:8px 14px; font-size:0.82rem;">
+            View E-Ticket
+          </a>
+          {% if b.status == 'CONFIRMED' %}
+            <form method="POST" action="{{ url_for('cancel_booking', booking_id=b.booking_id) }}" onsubmit="return confirm('Cancel booking {{ b.booking_id }} and release seats?');">
+              <button type="submit" class="btn-crimson" style="padding:8px 14px; font-size:0.82rem;">
+                Cancel &amp; Release Seats
+              </button>
+            </form>
+          {% endif %}
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <div class="ticket-stub-3d" style="text-align:center; padding:54px 24px; max-width:560px; margin:20px auto;" data-3d-reveal>
+    <div style="font-size:2.8rem; margin-bottom:10px;">&#127915;</div>
+    <h2 style="font-family:'Cinzel',serif; font-size:1.5rem; margin-bottom:8px;">No Tickets Booked Yet</h2>
+    <p style="color:var(--text-secondary); margin-bottom:22px;">
+      Step into our 3D auditorium and reserve your first premiere seats!
+    </p>
+    <a href="{{ url_for('index') }}" class="btn-magic">Explore Now Showing</a>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.querySelectorAll(".ticket-stub-3d").forEach((stub) => {
+    stub.addEventListener("mousemove", (e) => {
+      const r = stub.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      stub.style.transform = `perspective(1100px) rotateX(${-y * 10}deg) rotateY(${x * 12}deg) translateY(-4px)`;
+    });
+    stub.addEventListener("mouseleave", () => {
+      stub.style.transform = "";
+    });
+  });
+</script>
+{% endblock %}

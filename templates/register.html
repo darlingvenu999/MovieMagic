@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+{% block title %}Join VIP | Movie Magic{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-stage {
+    min-height: 76vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    perspective: 1300px;
+    padding: 18px 0;
+  }
+
+  .auth-card-3d {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    padding: 34px 34px;
+    border-radius: 26px;
+    background: linear-gradient(150deg, rgba(20, 23, 46, 0.92), rgba(9, 10, 22, 0.96));
+    border: 1.5px solid rgba(245, 197, 24, 0.36);
+    box-shadow: 0 32px 75px rgba(0, 0, 0, 0.78), 0 0 40px rgba(225, 29, 72, 0.14);
+    transform-style: preserve-3d;
+    transition: transform 0.25s ease;
+    overflow: hidden;
+  }
+
+  .auth-inner {
+    position: relative;
+    z-index: 2;
+    transform: translateZ(20px);
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  .field-group {
+    margin-bottom: 16px;
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin-bottom: 7px;
+  }
+
+  .auth-input {
+    width: 100%;
+    padding: 12px 15px;
+    border-radius: 13px;
+    background: rgba(5, 6, 14, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.95rem;
+    outline: none;
+    transition: all 0.28s ease;
+  }
+
+  .auth-input:focus {
+    border-color: var(--gold-primary);
+    box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.2);
+    transform: translateY(-2px);
+  }
+
+  @media (max-width: 600px) {
+    .field-grid { grid-template-columns: 1fr; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-stage">
+  <div class="auth-card-3d" id="reg-card-3d" data-3d-reveal>
+    <div class="auth-inner">
+      <div style="text-align:center; margin-bottom:22px;">
+        <span class="badge-glass badge-gold">CLOUD VIP MEMBERSHIP</span>
+        <h1 style="font-family:'Cinzel',serif; font-size:1.85rem; color:#fff; margin-top:10px;">
+          Create Your VIP Pass
+        </h1>
+        <p style="font-size:0.88rem; color:var(--text-secondary); margin-top:4px;">
+          Stored securely in Amazon DynamoDB &bull; Instant Amazon SNS e-tickets
+        </p>
+      </div>
+
+      <form method="POST" action="{{ url_for('register') }}">
+        <div class="field-group">
+          <label class="field-label" for="full_name">Full Name</label>
+          <input class="auth-input" type="text" id="full_name" name="full_name" placeholder="Jordan Taylor" required />
+        </div>
+
+        <div class="field-grid">
+          <div class="field-group">
+            <label class="field-label" for="email">Email Address</label>
+            <input class="auth-input" type="email" id="email" name="email" placeholder="jordan@example.com" required />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="preferred_location">Preferred City</label>
+            <select class="auth-input" id="preferred_location" name="preferred_location">
+              <option value="New York">New York</option>
+              <option value="Los Angeles">Los Angeles</option>
+              <option value="Chicago">Chicago</option>
+              <option value="San Francisco">San Francisco</option>
+              <option value="Austin">Austin</option>
+              <option value="Seattle">Seattle</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-grid">
+          <div class="field-group">
+            <label class="field-label" for="password">Password (min 6 chars)</label>
+            <input class="auth-input" type="password" id="password" name="password" minlength="6" placeholder="••••••••" required />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="confirm_password">Confirm Password</label>
+            <input class="auth-input" type="password" id="confirm_password" name="confirm_password" minlength="6" placeholder="••••••••" required />
+          </div>
+        </div>
+
+        <button type="submit" class="btn-magic" style="width:100%; margin-top:6px;">
+          &#9733; Activate Movie Magic Account
+        </button>
+      </form>
+
+      <div style="text-align:center; margin-top:18px; font-size:0.88rem; color:var(--text-secondary);">
+        Already have a VIP pass?
+        <a href="{{ url_for('login') }}" style="color:var(--gold-primary); font-weight:700; text-decoration:none;">
+          Sign In &rarr;
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  const regCard = document.getElementById("reg-card-3d");
+  if (regCard) {
+    regCard.addEventListener("mousemove", (e) => {
+      const r = regCard.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      regCard.style.transform = `perspective(1200px) rotateX(${-y * 9}deg) rotateY(${x * 11}deg)`;
+    });
+    regCard.addEventListener("mouseleave", () => {
+      regCard.style.transform = "";
+    });
+  }
+</script>
+{% endblock %}
