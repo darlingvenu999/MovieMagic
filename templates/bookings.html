@@ -93,7 +93,7 @@
       My 3D Collectible Passes
     </h1>
     <p style="color:var(--text-secondary); margin-top:4px;">
-      Live bookings stored in <strong>Amazon DynamoDB</strong> for {{ current_user.email }}
+      Confirmed Indian Cinema E-Tickets for {{ current_user.email }}
     </p>
   </div>
   <a href="{{ url_for('index') }}" class="btn-magic">+ Book Another Movie</a>
@@ -105,7 +105,7 @@
       <article class="ticket-stub-3d {% if b.status == 'CANCELLED' %}cancelled{% endif %}" data-3d-reveal>
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
           <span style="font-family:'JetBrains Mono',monospace; font-size:0.86rem; font-weight:700; color:var(--gold-primary);">
-            {{ b.booking_id }}
+            PNR: {{ b.booking_id }}
           </span>
           <span class="status-pill status-{{ b.status }}">{{ b.status }}</span>
         </div>
@@ -113,6 +113,9 @@
         <h2 style="font-family:'Cinzel',serif; font-size:1.35rem; color:#fff; margin:12px 0 4px;">
           {{ b.movie_title }}
         </h2>
+        <div style="font-size:0.82rem; color:#38bdf8; margin-bottom:4px;">
+          {% if b.language %}{{ b.language }} &bull; {% endif %}{{ b.cinema_format or '2D' }}
+        </div>
         <div style="font-size:0.84rem; color:#cbd5e1;">
           &#127963; {{ b.theater_name }} &bull; {{ b.location }}
         </div>
@@ -122,15 +125,15 @@
         <div class="stub-grid">
           <div>
             <div class="stub-label">Showtime</div>
-            <strong style="color:var(--gold-bright);">{{ b.showtime }}</strong>
+            <strong style="color:var(--gold-bright);">{{ b.showtime }} IST</strong>
           </div>
           <div>
             <div class="stub-label">Seats ({{ b.seat_count }})</div>
             <strong style="color:#38bdf8; font-family:'JetBrains Mono',monospace;">{{ b.seats|join(', ') }}</strong>
           </div>
           <div>
-            <div class="stub-label">Total Paid</div>
-            <strong style="color:#6ee7b7;">${{ "%.2f"|format(b.total_amount) }}</strong>
+            <div class="stub-label">Payable Total</div>
+            <strong style="color:#6ee7b7;">&#8377;{{ b.total_amount|int if b.total_amount == b.total_amount|int else "%.2f"|format(b.total_amount) }}</strong>
           </div>
           <div>
             <div class="stub-label">Booked On</div>
@@ -158,7 +161,7 @@
     <div style="font-size:2.8rem; margin-bottom:10px;">&#127915;</div>
     <h2 style="font-family:'Cinzel',serif; font-size:1.5rem; margin-bottom:8px;">No Tickets Booked Yet</h2>
     <p style="color:var(--text-secondary); margin-bottom:22px;">
-      Step into our 3D auditorium and reserve your first premiere seats!
+      Step into our 3D auditorium and reserve your first premiere seats in INR (&#8377;)!
     </p>
     <a href="{{ url_for('index') }}" class="btn-magic">Explore Now Showing</a>
   </div>

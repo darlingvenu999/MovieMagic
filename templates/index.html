@@ -1,418 +1,633 @@
 {% extends "base.html" %}
-{% block title %}Movie Magic — 3D Luxury Cinema & Cloud Ticket Booking{% endblock %}
+{% block title %}Movie Magic • Pan-Indian Cinema &amp; 3D Cloud Booking{% endblock %}
 
 {% block extra_css %}
 <style>
-  /* ================= 3D THEATER INTRO OVERLAY ================= */
-  #theater-intro-overlay {
+  /* =========================================================================
+     STAGE 1: REALISTIC CINEMA AUDITORIUM INTRO (FROM FIRST FOLDER)
+     Correction: "WELCOME TO CINEMA" strictly on a single line
+     ========================================================================= */
+  .intro-stage {
     position: fixed;
     inset: 0;
     z-index: 9999;
-    background: radial-gradient(circle at 50% 45%, #19091a 0%, #06060d 75%);
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
+    justify-content: space-between;
+    padding: 22px 16px 24px;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(160, 20, 45, 0.3) 0%, transparent 52%),
+      radial-gradient(circle at 50% 34%, rgba(255, 210, 130, 0.12) 0%, transparent 48%),
+      linear-gradient(180deg, #070309 0%, #12050b 48%, #070307 100%);
     overflow: hidden;
-    transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 1.1s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+    transition: opacity 0.9s ease, transform 0.9s ease, visibility 0.9s ease;
   }
 
-  #theater-intro-overlay.hidden-intro {
+  .intro-stage.fade-out {
     opacity: 0;
-    transform: scale(1.12);
-    visibility: hidden;
+    transform: scale(1.06);
     pointer-events: none;
   }
 
-  #intro-theater-canvas {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+  .intro-stage.hidden-intro {
+    display: none !important;
   }
 
-  /* 3D CSS Velvet Side Curtains Framing the WebGL Theater */
-  .curtain-wing {
+  .theater-ceiling-glow {
+    position: absolute;
+    top: -120px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120vw;
+    height: 240px;
+    background: radial-gradient(ellipse, rgba(245, 196, 81, 0.16), transparent 70%);
+    pointer-events: none;
+  }
+
+  .projector-source {
     position: absolute;
     top: 0;
-    bottom: 0;
-    width: 52%;
-    z-index: 3;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 55%;
     pointer-events: none;
-    background: repeating-linear-gradient(
-      90deg,
-      #3b0614 0px,
-      #7c0f2b 22px,
-      #b91c45 38px,
-      #5b0920 56px,
-      #27030d 72px
-    );
-    box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85), 0 0 60px rgba(0, 0, 0, 0.9);
-    transition: transform 2.1s cubic-bezier(0.77, 0, 0.175, 1);
-  }
-
-  .curtain-left { left: 0; transform-origin: left center; }
-  .curtain-right { right: 0; transform-origin: right center; }
-
-  #theater-intro-overlay.curtains-open .curtain-left {
-    transform: translateX(-92%) skewY(-2deg) scaleX(0.65);
-  }
-  #theater-intro-overlay.curtains-open .curtain-right {
-    transform: translateX(92%) skewY(2deg) scaleX(0.65);
-  }
-
-  .intro-hud {
-    position: relative;
-    z-index: 5;
-    text-align: center;
-    padding: 28px 34px;
-    max-width: 780px;
-    perspective: 1000px;
-  }
-
-  .intro-badge {
-    display: inline-block;
-    padding: 8px 18px;
-    border-radius: 999px;
-    border: 1px solid rgba(245, 197, 24, 0.5);
-    background: rgba(10, 10, 20, 0.7);
-    color: var(--gold-bright);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 3px;
-    text-transform: uppercase;
-    margin-bottom: 18px;
-    box-shadow: 0 0 28px rgba(245, 197, 24, 0.28);
-    animation: introFloatIn 1s ease forwards;
-  }
-
-  .intro-title {
-    font-family: "Cinzel", serif;
-    font-size: clamp(2.6rem, 6.5vw, 5.2rem);
-    font-weight: 800;
-    letter-spacing: 6px;
-    line-height: 1.05;
-    background: linear-gradient(180deg, #fffbe6 0%, #f5c518 48%, #b8860b 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    filter: drop-shadow(0 12px 35px rgba(245, 197, 24, 0.45));
-    transform: translateZ(40px);
-    animation: titleZoom3D 1.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  }
-
-  .intro-subtitle {
-    margin: 16px auto 28px;
-    max-width: 560px;
-    color: #e2e8f0;
-    font-size: 1.05rem;
-    line-height: 1.6;
-    text-shadow: 0 4px 18px rgba(0, 0, 0, 0.9);
-    opacity: 0;
-    animation: introFloatIn 1s 0.5s ease forwards;
-  }
-
-  .intro-actions {
     display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
-    flex-wrap: wrap;
-    opacity: 0;
-    animation: introFloatIn 0.9s 0.85s ease forwards;
+    z-index: 2;
   }
 
-  .intro-progress-bar {
-    width: 240px;
-    height: 4px;
-    margin: 22px auto 0;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
+  .projector-lens {
+    width: 24px;
+    height: 10px;
+    border-radius: 0 0 12px 12px;
+    background: radial-gradient(circle, #fff8dc, #f5c451 65%, transparent);
+    box-shadow: 0 0 28px 10px rgba(255, 224, 140, 0.55);
+    animation: projectorFlicker 3.2s infinite ease-in-out;
+  }
+
+  .projector-beam {
+    width: min(860px, 92vw);
+    height: 100%;
+    background: linear-gradient(
+      180deg,
+      rgba(255, 244, 210, 0.22) 0%,
+      rgba(245, 196, 81, 0.08) 45%,
+      rgba(56, 189, 248, 0.03) 100%
+    );
+    clip-path: polygon(48.5% 0%, 51.5% 0%, 98% 100%, 2% 100%);
+    filter: blur(4px);
+    animation: projectorFlicker 3.2s infinite ease-in-out;
+  }
+
+  @keyframes projectorFlicker {
+    0%, 100% { opacity: 0.78; }
+    45% { opacity: 0.96; }
+    48% { opacity: 0.68; }
+    52% { opacity: 0.94; }
+  }
+
+  .cinema-screen-wrapper {
+    position: relative;
+    z-index: 4;
+    width: min(920px, 94vw);
+    margin-top: 10px;
+    perspective: 900px;
+  }
+
+  .cinema-screen-bezel {
+    padding: 12px;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #27272f, #0c0d13 60%, #1d1e28);
+    box-shadow:
+      0 30px 70px rgba(0, 0, 0, 0.92),
+      0 0 60px rgba(245, 196, 81, 0.2),
+      inset 0 1px 2px rgba(255, 255, 255, 0.16);
+    transform: rotateX(-3deg);
+  }
+
+  .cinema-screen {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 21 / 9;
+    min-height: 195px;
+    border-radius: 8px;
     overflow: hidden;
+    display: grid;
+    place-items: center;
+    background:
+      radial-gradient(circle at 50% 45%, rgba(255, 247, 224, 0.24) 0%, rgba(22, 30, 58, 0.9) 55%, #060914 100%);
+    box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.85);
+  }
+
+  .screen-scanlines {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 2px,
+      transparent 4px
+    );
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  .screen-flare {
+    position: absolute;
+    inset: -40%;
+    background: conic-gradient(from 0deg, transparent, rgba(245, 196, 81, 0.08), transparent 30%, rgba(56, 189, 248, 0.08), transparent 65%);
+    animation: rotateSlow 14s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes rotateSlow {
+    to { transform: rotate(360deg); }
+  }
+
+  .screen-content {
+    position: relative;
+    z-index: 4;
+    text-align: center;
+    padding: 16px 20px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .screen-kicker {
+    font-size: clamp(0.6rem, 1.25vw, 0.85rem);
+    letter-spacing: 0.32em;
+    color: var(--gold);
+    margin-bottom: 10px;
+    opacity: 0;
+    animation: fadeUpIn 0.8s 0.7s forwards;
+  }
+
+  /* SINGLE-LINE WELCOME TO CINEMA TITLE */
+  .welcome-title {
+    font-family: "Cinzel", serif;
+    font-weight: 900;
+    font-size: clamp(0.9rem, 3.25vw, 2.85rem);
+    letter-spacing: clamp(0.03em, 0.32vw, 0.11em);
+    line-height: 1.1;
+    color: #fffdf5;
+    text-shadow:
+      0 0 18px rgba(255, 232, 165, 0.8),
+      0 0 42px rgba(245, 158, 11, 0.55),
+      0 4px 14px rgba(0, 0, 0, 0.9);
+    display: inline-flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    justify-content: center;
+    align-items: center;
+    max-width: 100%;
+  }
+
+  .welcome-title span {
+    display: inline-block;
+    flex-shrink: 0;
+    opacity: 0;
+    transform: translateY(16px) scale(0.86);
+    animation: letterReveal 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) forwards;
+  }
+
+  .welcome-title span.space {
+    width: 0.34em;
+  }
+
+  .screen-sub {
+    margin-top: 12px;
+    font-size: clamp(0.62rem, 1.18vw, 0.88rem);
+    letter-spacing: 0.2em;
+    color: #dbeafe;
+    opacity: 0;
+    animation: fadeUpIn 0.8s 1.65s forwards;
+  }
+
+  .intro-progress-track {
+    width: min(320px, 65vw);
+    height: 4px;
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    margin: 16px auto 0;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeUpIn 0.6s 1.8s forwards;
   }
 
   .intro-progress-fill {
     height: 100%;
     width: 0%;
-    background: linear-gradient(90deg, var(--crimson-bright), var(--gold-primary), var(--cyan-glow));
+    background: linear-gradient(90deg, var(--saffron), var(--gold), var(--cyan));
     border-radius: 999px;
-    transition: width 0.2s linear;
+    transition: width 0.15s linear;
   }
 
-  @keyframes titleZoom3D {
-    0% { opacity: 0; transform: perspective(900px) translateZ(-260px) rotateX(28deg) scale(0.75); }
-    100% { opacity: 1; transform: perspective(900px) translateZ(40px) rotateX(0deg) scale(1); }
+  @keyframes letterReveal {
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
   }
 
-  @keyframes introFloatIn {
-    from { opacity: 0; transform: translateY(24px); }
-    to   { opacity: 1; transform: translateY(0); }
+  @keyframes fadeUpIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 
-  /* ================= 3D HERO STAGE ================= */
-  .hero-stage {
-    position: relative;
-    margin-bottom: 34px;
-    padding: 38px 36px;
-    border-radius: 28px;
-    background: linear-gradient(135deg, rgba(19, 22, 46, 0.85), rgba(9, 10, 21, 0.9));
-    border: 1px solid rgba(245, 197, 24, 0.28);
-    box-shadow: 0 30px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    gap: 32px;
-    align-items: center;
-    overflow: hidden;
-    transform-style: preserve-3d;
-  }
-
-  .hero-stage::before {
-    content: "";
+  /* Velvet Curtains */
+  .velvet-curtain {
     position: absolute;
-    top: -120px;
-    right: -120px;
-    width: 420px;
-    height: 420px;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(245, 197, 24, 0.18), rgba(225, 29, 72, 0.1) 50%, transparent 72%);
-    pointer-events: none;
+    top: 0;
+    bottom: 0;
+    width: 52%;
+    z-index: 6;
+    background:
+      repeating-linear-gradient(
+        90deg,
+        #4b0612 0px,
+        #8b0e24 14px,
+        #590716 26px,
+        #9d1129 38px,
+        #3e040e 48px
+      );
+    box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.75);
+    transition: transform 1.45s cubic-bezier(0.76, 0, 0.24, 1);
   }
 
-  .hero-kicker {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: rgba(245, 197, 24, 0.12);
-    border: 1px solid rgba(245, 197, 24, 0.35);
-    color: var(--gold-bright);
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 1.6px;
-    text-transform: uppercase;
-    margin-bottom: 16px;
+  .curtain-left {
+    left: 0;
+    border-right: 3px solid rgba(245, 196, 81, 0.45);
   }
 
-  .hero-heading {
-    font-family: "Cinzel", serif;
-    font-size: clamp(2rem, 3.8vw, 3.25rem);
-    font-weight: 800;
-    line-height: 1.12;
-    margin-bottom: 14px;
-    background: linear-gradient(120deg, #ffffff 10%, #ffe58f 55%, #f5c518 90%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+  .curtain-right {
+    right: 0;
+    border-left: 3px solid rgba(245, 196, 81, 0.45);
   }
 
-  .hero-copy {
-    color: #cbd5e1;
-    font-size: 1.02rem;
-    line-height: 1.65;
-    margin-bottom: 24px;
-    max-width: 600px;
+  .cinema-screen.curtains-open .curtain-left {
+    transform: translateX(-92%);
   }
 
-  .hero-metrics {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin-top: 22px;
+  .cinema-screen.curtains-open .curtain-right {
+    transform: translateX(92%);
   }
 
-  .metric-chip {
-    padding: 12px 14px;
-    border-radius: 16px;
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    transition: transform 0.35s ease, border-color 0.35s ease;
-  }
-
-  .metric-chip:hover {
-    transform: translateY(-4px) translateZ(12px);
-    border-color: rgba(245, 197, 24, 0.45);
-  }
-
-  .metric-value {
-    font-size: 1.28rem;
-    font-weight: 800;
-    color: var(--gold-primary);
-  }
-
-  .metric-label {
-    font-size: 0.75rem;
-    color: var(--text-secondary);
-    margin-top: 2px;
-  }
-
-  /* 3D Floating Hologram Ticket Preview inside Hero */
-  .hero-3d-ticket-wrap {
-    perspective: 1100px;
+  /* Realistic Tiered Auditorium Seats */
+  .auditorium-floor {
+    position: relative;
+    z-index: 4;
+    width: min(1040px, 98vw);
+    flex: 1;
     display: flex;
+    align-items: center;
     justify-content: center;
-    align-items: center;
+    perspective: 820px;
+    margin-top: 8px;
   }
 
-  .hero-3d-ticket {
-    width: 100%;
-    max-width: 370px;
-    border-radius: 22px;
-    padding: 24px;
-    background: linear-gradient(145deg, rgba(35, 28, 60, 0.92), rgba(14, 15, 32, 0.96));
-    border: 1.5px solid rgba(245, 197, 24, 0.5);
-    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.75), 0 0 40px rgba(245, 197, 24, 0.16);
-    transform-style: preserve-3d;
-    animation: heroTicketFloat 6s ease-in-out infinite;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .hero-3d-ticket::before {
-    content: "";
+  .aisle-strip {
     position: absolute;
-    inset: 0;
-    background: linear-gradient(125deg, transparent 25%, rgba(255, 229, 143, 0.18) 48%, transparent 72%);
-    animation: holoSweep 4.5s ease-in-out infinite;
-    pointer-events: none;
+    bottom: 0;
+    width: 6px;
+    height: 92%;
+    background: linear-gradient(180deg, rgba(245, 196, 81, 0.05), rgba(245, 196, 81, 0.75));
+    box-shadow: 0 0 18px rgba(245, 196, 81, 0.55);
+    border-radius: 99px;
+    opacity: 0.55;
   }
 
-  @keyframes heroTicketFloat {
-    0%, 100% { transform: rotateY(-12deg) rotateX(6deg) translateY(0px); }
-    50%      { transform: rotateY(10deg) rotateX(-4deg) translateY(-12px); }
-  }
+  .aisle-left { left: 11%; transform: rotate(10deg); }
+  .aisle-right { right: 11%; transform: rotate(-10deg); }
 
-  @keyframes holoSweep {
-    0% { transform: translateX(-110%); }
-    50%, 100% { transform: translateX(110%); }
-  }
-
-  /* ================= SEARCH & FILTER CONSOLE ================= */
-  .filter-console {
-    padding: 22px 24px;
-    border-radius: 22px;
-    background: rgba(14, 17, 35, 0.78);
-    backdrop-filter: blur(20px);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 20px 45px rgba(0, 0, 0, 0.5);
-    margin-bottom: 32px;
-  }
-
-  .filter-row {
-    display: grid;
-    grid-template-columns: 1.6fr 1fr auto auto;
-    gap: 14px;
-    align-items: center;
-  }
-
-  .input-3d-wrap {
-    position: relative;
-  }
-
-  .input-3d {
+  .intro-seats-container {
     width: 100%;
-    padding: 13px 16px 13px 42px;
-    border-radius: 14px;
-    background: rgba(6, 8, 18, 0.82);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    color: var(--text-primary);
-    font-family: inherit;
-    font-size: 0.95rem;
-    outline: none;
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, transform 0.25s ease;
-  }
-
-  .input-3d:focus {
-    border-color: var(--gold-primary);
-    box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.18), 0 10px 24px rgba(0, 0, 0, 0.4);
-    transform: translateY(-2px);
-  }
-
-  .input-icon {
-    position: absolute;
-    left: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 1rem;
-    opacity: 0.75;
-    pointer-events: none;
-  }
-
-  .genre-pills-bar {
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    transform: rotateX(22deg);
+    transform-origin: center bottom;
   }
 
-  .genre-pill {
+  .seat-row-3d-intro {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    opacity: 0;
+    transform: translateY(18px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+
+  .seat-row-3d-intro.lit {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .row-badge-3d {
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--gold);
+    width: 20px;
+    text-align: center;
+    text-shadow: 0 0 8px rgba(245, 196, 81, 0.8);
+  }
+
+  .aisle-gap-intro { width: 26px; }
+
+  .real-seat {
+    position: relative;
+    width: 34px;
+    height: 38px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .real-seat .headrest {
+    width: 24px;
+    height: 8px;
+    border-radius: 7px 7px 3px 3px;
+    background: linear-gradient(180deg, #df2040 0%, #990d23 100%);
+    box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.25), 0 2px 4px rgba(0, 0, 0, 0.7);
+    z-index: 2;
+  }
+
+  .real-seat .backrest {
+    width: 28px;
+    height: 17px;
+    margin-top: -1px;
+    border-radius: 5px 5px 3px 3px;
+    background:
+      radial-gradient(circle at 50% 35%, rgba(255, 120, 140, 0.25), transparent 65%),
+      linear-gradient(90deg, #680717 0%, #b8122b 32%, #cc1835 50%, #b8122b 68%, #680717 100%);
+    border: 1px solid rgba(255, 160, 175, 0.2);
+    box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4), 0 4px 10px rgba(0, 0, 0, 0.8);
+  }
+
+  .real-seat .cushion {
+    width: 30px;
+    height: 10px;
+    margin-top: -2px;
+    border-radius: 4px 4px 7px 7px;
+    background: linear-gradient(180deg, #c81633 0%, #73081a 100%);
+    box-shadow: inset 0 2px 3px rgba(255, 180, 190, 0.28), 0 6px 12px rgba(0, 0, 0, 0.9);
+  }
+
+  .real-seat .arm-left,
+  .real-seat .arm-right {
+    position: absolute;
+    bottom: 3px;
+    width: 5px;
+    height: 18px;
+    border-radius: 3px;
+    background: linear-gradient(180deg, #333742, #12141a);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+  }
+
+  .real-seat .arm-left { left: 0; }
+  .real-seat .arm-right { right: 0; }
+
+  .real-seat.vip .headrest,
+  .real-seat.vip .backrest,
+  .real-seat.vip .cushion {
+    filter: hue-rotate(-14deg) saturate(1.1);
+  }
+
+  .real-seat.vip::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    width: 14px;
+    height: 2px;
+    border-radius: 2px;
+    background: rgba(245, 196, 81, 0.7);
+  }
+
+  .intro-controls {
+    position: relative;
+    z-index: 6;
+    margin-top: 8px;
+  }
+
+  .btn-enter-cinema {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 26px;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 196, 81, 0.65);
+    background: linear-gradient(135deg, rgba(245, 196, 81, 0.22), rgba(255, 122, 24, 0.28));
+    color: #fff8e7;
+    font-family: inherit;
+    font-size: 0.96rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 0 28px rgba(245, 196, 81, 0.26);
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  }
+
+  .btn-enter-cinema:hover {
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, rgba(245, 196, 81, 0.36), rgba(255, 122, 24, 0.42));
+    box-shadow: 0 0 36px rgba(245, 196, 81, 0.48);
+  }
+
+  /* =========================================================================
+     HOME PAGE DESIGN (FROM FIRST FOLDER) + 3D ANIMATIONS (FROM SECOND FOLDER)
+     ========================================================================= */
+  .content-shell {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .hero-panel {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 24px;
+    padding: 26px 28px;
+    align-items: center;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .hero-badges span {
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+
+  .hero-text h2 {
+    font-family: "Cinzel", serif;
+    font-size: clamp(1.5rem, 2.7vw, 2.2rem);
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  .hero-text p {
+    color: #cbd5e1;
+    line-height: 1.55;
+    font-size: 0.96rem;
+  }
+
+  .rate-legend-card {
+    padding: 16px 18px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .rate-legend-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--gold);
+    margin-bottom: 10px;
+  }
+
+  .rate-tiers-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .tier-chip {
+    padding: 10px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    background: rgba(5, 8, 20, 0.68);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .tier-chip:hover {
+    transform: translateY(-3px);
+  }
+
+  .tier-chip.silver { border-color: rgba(148, 163, 184, 0.35); }
+  .tier-chip.gold { border-color: rgba(245, 196, 81, 0.45); }
+  .tier-chip.platinum { border-color: rgba(244, 63, 94, 0.45); }
+
+  .tier-name {
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+  }
+
+  .tier-price {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .gst-note {
+    margin-top: 10px;
+    font-size: 0.74rem;
+    color: var(--text-secondary);
+  }
+
+  /* Filter Bar */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .language-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .filter-pill {
     padding: 8px 16px;
     border-radius: 999px;
-    font-size: 0.85rem;
-    font-weight: 700;
-    text-decoration: none;
+    border: 1px solid var(--glass-border);
+    background: rgba(10, 14, 30, 0.72);
     color: #cbd5e1;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .genre-pill:hover {
-    color: var(--gold-bright);
-    border-color: rgba(245, 197, 24, 0.55);
-    transform: translateY(-3px) scale(1.06);
-    box-shadow: 0 8px 20px rgba(245, 197, 24, 0.18);
-  }
-
-  .genre-pill.active {
-    color: #09090f;
-    background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary));
+  .filter-pill.active,
+  .filter-pill:hover {
+    background: linear-gradient(135deg, var(--saffron), #e11d48);
     border-color: transparent;
-    box-shadow: 0 8px 24px rgba(245, 197, 24, 0.42);
-    transform: translateY(-2px) scale(1.05);
-  }
-
-  /* ================= 3D MOVIE CARDS GRID ================= */
-  .section-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    margin-bottom: 22px;
-    flex-wrap: wrap;
-  }
-
-  .section-title {
-    font-family: "Cinzel", serif;
-    font-size: 1.7rem;
-    font-weight: 800;
     color: #fff;
-    letter-spacing: 1px;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(225, 29, 72, 0.3);
   }
 
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 12px;
+    background: rgba(10, 14, 30, 0.78);
+    border: 1px solid var(--glass-border);
+    min-width: 270px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .search-box:focus-within {
+    border-color: var(--gold-primary);
+    box-shadow: 0 0 0 3px rgba(245, 197, 24, 0.16);
+  }
+
+  .search-box input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: #fff;
+    font-family: inherit;
+    font-size: 0.9rem;
+  }
+
+  /* Movies Grid (First Folder Layout + Second Folder 3D Tilt & Glare) */
   .movies-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(295px, 1fr));
-    gap: 26px;
+    grid-template-columns: repeat(auto-fill, minmax(242px, 1fr));
+    gap: 22px;
     perspective: 1600px;
   }
 
-  .movie-card-3d {
+  .movie-card {
     position: relative;
-    border-radius: 22px;
-    background: linear-gradient(160deg, rgba(20, 23, 46, 0.92), rgba(9, 11, 22, 0.96));
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
-    overflow: hidden;
     display: flex;
     flex-direction: column;
+    border-radius: 18px;
+    overflow: hidden;
+    background: rgba(9, 13, 28, 0.8);
+    backdrop-filter: blur(14px);
+    border: 1px solid rgba(255, 255, 255, 0.13);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
     transform-style: preserve-3d;
-    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
   }
 
-  .movie-card-3d:hover {
-    border-color: rgba(245, 197, 24, 0.6);
-    box-shadow: 0 32px 70px rgba(0, 0, 0, 0.82), 0 0 34px rgba(245, 197, 24, 0.18);
+  .movie-card:hover {
+    border-color: rgba(245, 196, 81, 0.6);
+    box-shadow: 0 28px 60px rgba(0, 0, 0, 0.82), 0 0 28px rgba(245, 197, 24, 0.18);
   }
 
   .card-glare {
@@ -425,581 +640,492 @@
     background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), rgba(255, 255, 255, 0.16), transparent 55%);
   }
 
-  .movie-card-3d:hover .card-glare {
+  .movie-card:hover .card-glare {
     opacity: 1;
   }
 
-  .movie-poster-box {
-    height: 215px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  }
-
-  .poster-top-badges {
+  .poster-frame {
     position: relative;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transform: translateZ(34px);
-  }
-
-  .badge-glass {
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-size: 0.74rem;
-    font-weight: 700;
-    background: rgba(7, 8, 17, 0.72);
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    backdrop-filter: blur(8px);
-    color: #fff;
-  }
-
-  .badge-gold {
-    background: rgba(245, 197, 24, 0.22);
-    border-color: rgba(245, 197, 24, 0.65);
-    color: var(--gold-bright);
-  }
-
-  .poster-center-title {
-    position: relative;
-    z-index: 2;
-    transform: translateZ(42px);
-    text-shadow: 0 6px 22px rgba(0, 0, 0, 0.9);
-  }
-
-  .poster-center-title h3 {
-    font-family: "Cinzel", serif;
-    font-size: 1.28rem;
-    font-weight: 800;
-    line-height: 1.2;
-    color: #fff;
-  }
-
-  .poster-tagline {
-    font-size: 0.78rem;
-    color: rgba(255, 255, 255, 0.78);
-    margin-top: 4px;
-    font-style: italic;
-  }
-
-  .movie-body {
-    padding: 18px 20px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    flex: 1;
-    transform: translateZ(18px);
-  }
-
-  .movie-meta {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    font-size: 0.8rem;
-    color: var(--text-secondary);
-  }
-
-  .meta-tag {
-    padding: 4px 10px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    color: #cbd5e1;
-  }
-
-  .movie-desc {
-    font-size: 0.88rem;
-    line-height: 1.55;
-    color: #94a3b8;
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    -webkit-box-orient: vertical;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    background: linear-gradient(160deg, #161d38, #080b18);
     overflow: hidden;
   }
 
-  .showtime-chips {
+  .poster-frame img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .movie-card:hover .poster-frame img {
+    transform: scale(1.05);
+  }
+
+  .poster-rating {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: rgba(5, 8, 18, 0.84);
+    border: 1px solid rgba(245, 196, 81, 0.5);
+    color: var(--gold);
+    font-size: 0.78rem;
+    font-weight: 700;
+  }
+
+  .poster-cert {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(5, 8, 18, 0.84);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .poster-price-pill {
+    position: absolute;
+    bottom: 10px;
+    right: 10px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(5, 150, 105, 0.92));
+    color: #fff;
+    font-size: 0.78rem;
+    font-weight: 700;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+  }
+
+  .movie-info {
+    padding: 14px 15px 16px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 8px;
+  }
+
+  .movie-industry {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .movie-title {
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: #fff;
+  }
+
+  .movie-langs {
+    font-size: 0.78rem;
+    color: var(--text-secondary);
+  }
+
+  .movie-formats {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
   }
 
-  .showtime-chip {
-    padding: 5px 10px;
-    border-radius: 9px;
-    font-size: 0.76rem;
-    font-weight: 700;
-    text-decoration: none;
-    color: var(--gold-bright);
-    background: rgba(245, 197, 24, 0.1);
-    border: 1px solid rgba(245, 197, 24, 0.28);
-    transition: all 0.25s ease;
+  .format-tag {
+    font-size: 0.68rem;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #e2e8f0;
   }
 
-  .showtime-chip:hover {
-    background: var(--gold-primary);
-    color: #09090f;
-    transform: translateY(-2px) scale(1.06);
-  }
-
-  .movie-footer {
+  .movie-info .btn-book {
     margin-top: auto;
-    padding-top: 12px;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 11px;
+    font-size: 0.88rem;
   }
 
-  .price-tag {
-    font-size: 1.22rem;
-    font-weight: 800;
-    color: var(--gold-primary);
-  }
-
-  .price-sub {
-    font-size: 0.72rem;
-    color: var(--text-secondary);
-    display: block;
-  }
-
-  @media (max-width: 960px) {
-    .hero-stage { grid-template-columns: 1fr; padding: 26px 22px; }
-    .filter-row { grid-template-columns: 1fr; }
+  @media (max-width: 900px) {
+    .hero-panel {
+      grid-template-columns: 1fr;
+    }
+    .real-seat {
+      width: 24px;
+      height: 29px;
+    }
+    .real-seat .headrest { width: 17px; height: 6px; }
+    .real-seat .backrest { width: 20px; height: 13px; }
+    .real-seat .cushion { width: 21px; height: 8px; }
   }
 </style>
 {% endblock %}
 
 {% block content %}
-<!-- ================= 3D IMMERSIVE THEATER INTRO ================= -->
-<div id="theater-intro-overlay" aria-hidden="true">
-  <canvas id="intro-theater-canvas"></canvas>
-  <div class="curtain-wing curtain-left"></div>
-  <div class="curtain-wing curtain-right"></div>
+<!-- =====================================================================
+     STAGE 1: REALISTIC CINEMA AUDITORIUM INTRO ("WELCOME TO CINEMA")
+     ===================================================================== -->
+<section id="intro-stage" class="intro-stage" aria-label="Cinema Intro Animation">
+  <div class="theater-ceiling-glow"></div>
 
-  <div class="intro-hud">
-    <div class="intro-badge">&#9733; Dolby Atmos &bull; IMAX 3D Experience &#9733;</div>
-    <h1 class="intro-title">MOVIE MAGIC</h1>
-    <p class="intro-subtitle">
-      Stepping inside the Grand Obsidian Auditorium. Choose your perspective,
-      claim your 3D luxury seats, and receive instant Amazon SNS e-tickets.
-    </p>
-    <div class="intro-actions">
-      <button type="button" id="enter-cinema-btn" class="btn-magic">
-        &#127909; Enter The Theater
-      </button>
-      <button type="button" id="skip-intro-btn" class="btn-glass">
-        Skip Intro &rarr;
-      </button>
-    </div>
-    <div class="intro-progress-bar">
-      <div class="intro-progress-fill" id="intro-progress-fill"></div>
-    </div>
-  </div>
-</div>
-
-{% if aws_error %}
-  <div class="flash-card flash-danger" style="margin-bottom: 22px;" data-3d-reveal>
-    <span><strong>AWS Connection Notice:</strong> {{ aws_error }}</span>
-  </div>
-{% endif %}
-
-<!-- ================= 3D HERO STAGE ================= -->
-<section class="hero-stage" data-3d-reveal>
-  <div>
-    <div class="hero-kicker">&#10024; Cloud-Powered 3D Cinema Box Office</div>
-    <h1 class="hero-heading">Reserve Your Seat in Pure 3D Luxury</h1>
-    <p class="hero-copy">
-      Explore premieres across major cities, step into an interactive 3D auditorium
-      to pick your exact vantage point, and get instant booking confirmations powered
-      by <strong>Amazon DynamoDB</strong> &amp; <strong>Amazon SNS</strong>.
-    </p>
-    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
-      <a href="#now-showing" class="btn-magic">&#127916; Explore Movies</a>
-      {% if current_user %}
-        <a href="{{ url_for('bookings') }}" class="btn-crimson">&#127915; View My Tickets</a>
-      {% else %}
-        <a href="{{ url_for('register') }}" class="btn-glass">&#9733; Create VIP Account</a>
-      {% endif %}
-    </div>
-
-    <div class="hero-metrics">
-      <div class="metric-chip">
-        <div class="metric-value">{{ all_movies_count }}</div>
-        <div class="metric-label">Live Cloud Premieres</div>
-      </div>
-      <div class="metric-chip">
-        <div class="metric-value">80 Seats</div>
-        <div class="metric-label">3D Interactive Halls</div>
-      </div>
-      <div class="metric-chip">
-        <div class="metric-value">SNS</div>
-        <div class="metric-label">Instant Email E-Tickets</div>
-      </div>
-    </div>
+  <div class="projector-source" aria-hidden="true">
+    <div class="projector-lens"></div>
+    <div class="projector-beam"></div>
   </div>
 
-  <div class="hero-3d-ticket-wrap">
-    <div class="hero-3d-ticket" id="hero-3d-ticket">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
-        <span class="badge-glass badge-gold">VIP 3D PASS</span>
-        <span style="font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:#94a3b8;">IMAX &bull; LASER</span>
-      </div>
-      <h3 style="font-family:'Cinzel',serif; font-size:1.35rem; color:#fff; margin-bottom:4px;">
-        Aetherion: Horizon
-      </h3>
-      <p style="font-size:0.82rem; color:#cbd5e1; margin-bottom:18px;">
-        Imperial IMAX 3D &bull; Manhattan, NY
-      </p>
-      <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:14px; border-radius:14px; background:rgba(0,0,0,0.35); border:1px dashed rgba(245,197,24,0.35);">
-        <div>
-          <div style="font-size:0.68rem; color:#94a3b8; text-transform:uppercase;">Showtime</div>
-          <div style="font-weight:800; color:#ffe58f;">07:00 PM</div>
+  <div class="cinema-screen-wrapper">
+    <div class="cinema-screen-bezel">
+      <div class="cinema-screen" id="intro-screen">
+        <div class="screen-scanlines"></div>
+        <div class="screen-flare"></div>
+        <div class="screen-content">
+          <p class="screen-kicker">MOVIE MAGIC &bull; BHARAT DOLBY ATMOS &amp; IMAX</p>
+          <h1 class="welcome-title" aria-label="WELCOME TO CINEMA">
+            <span>W</span><span>E</span><span>L</span><span>C</span><span>O</span><span>M</span><span>E</span><span class="space">&nbsp;</span><span>T</span><span>O</span><span class="space">&nbsp;</span><span>C</span><span>I</span><span>N</span><span>E</span><span>M</span><span>A</span>
+          </h1>
+          <p class="screen-sub">PAN-INDIAN BLOCKBUSTERS &bull; REAL POSTERS &bull; INDIAN TICKET RATES (&#8377;)</p>
+          <div class="intro-progress-track">
+            <div class="intro-progress-fill" id="intro-progress-fill"></div>
+          </div>
         </div>
-        <div>
-          <div style="font-size:0.68rem; color:#94a3b8; text-transform:uppercase;">VIP Seats</div>
-          <div style="font-weight:800; color:#38bdf8;">G5, G6</div>
-        </div>
-      </div>
-      <div style="margin-top:16px; display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#10b981; font-weight:700;">
-        <span>&#10003; DynamoDB Atomic Lock</span>
-        <span>&#9993; SNS Confirmed</span>
+
+        <div class="velvet-curtain curtain-left" aria-hidden="true"></div>
+        <div class="velvet-curtain curtain-right" aria-hidden="true"></div>
       </div>
     </div>
+  </div>
+
+  <div class="auditorium-floor" aria-hidden="true">
+    <div class="aisle-strip aisle-left"></div>
+    <div class="aisle-strip aisle-right"></div>
+    <div id="intro-seats-container" class="intro-seats-container"></div>
+  </div>
+
+  <div class="intro-controls">
+    <button id="enter-cinema-btn" class="btn-enter-cinema" type="button">
+      <span>Enter Pan-Indian Cinema</span>
+      <span class="arrow">&rarr;</span>
+    </button>
   </div>
 </section>
 
-<!-- ================= SEARCH & FILTER CONSOLE ================= -->
-<section class="filter-console" id="now-showing" data-3d-reveal>
-  <form method="GET" action="{{ url_for('index') }}">
-    <div class="filter-row">
-      <div class="input-3d-wrap">
-        <span class="input-icon">&#128269;</span>
-        <input
-          type="text"
-          name="q"
-          class="input-3d"
-          placeholder="Search movies, theaters, or keywords..."
-          value="{{ active_query }}"
-        />
-      </div>
-
-      <div class="input-3d-wrap">
-        <span class="input-icon">&#128205;</span>
-        <select name="location" class="input-3d" style="cursor:pointer;">
-          <option value="All" {% if active_location == 'All' %}selected{% endif %}>All Locations</option>
-          {% for loc in locations %}
-            <option value="{{ loc }}" {% if active_location == loc %}selected{% endif %}>{{ loc }}</option>
-          {% endfor %}
-        </select>
-      </div>
-
-      <input type="hidden" name="genre" value="{{ active_genre }}" />
-      <button type="submit" class="btn-magic">Filter Showtimes</button>
-      <a href="{{ url_for('index') }}" class="btn-glass">Reset</a>
-    </div>
-
-    <div class="genre-pills-bar">
-      <span style="font-size:0.8rem; color:var(--text-secondary); font-weight:700; text-transform:uppercase; letter-spacing:1px;">
-        Genres:
-      </span>
-      <a
-        href="{{ url_for('index', q=active_query, location=active_location, genre='All') }}"
-        class="genre-pill {% if active_genre == 'All' %}active{% endif %}"
-      >All Genres</a>
-      {% for gen in genres %}
-        <a
-          href="{{ url_for('index', q=active_query, location=active_location, genre=gen) }}"
-          class="genre-pill {% if active_genre == gen %}active{% endif %}"
-        >{{ gen }}</a>
-      {% endfor %}
-    </div>
-  </form>
-</section>
-
-<!-- ================= MOVIE CATALOG GRID ================= -->
-<section>
-  <div class="section-header" data-3d-reveal>
-    <h2 class="section-title">
-      {% if active_genre != 'All' or active_location != 'All' or active_query %}
-        Filtered Premieres ({{ movies|length }})
-      {% else %}
-        Now Showing in 3D &amp; IMAX ({{ movies|length }})
-      {% endif %}
-    </h2>
-    <span style="font-size:0.86rem; color:var(--text-secondary);">
-      Hover cards for 3D holographic tilt &bull; Click any showtime to enter the 3D hall
-    </span>
-  </div>
-
-  {% if movies %}
-    <div class="movies-grid">
-      {% for movie in movies %}
-        <article class="movie-card-3d" data-3d-reveal>
-          <div class="card-glare"></div>
-
-          <div class="movie-poster-box poster-art theme-{{ movie.poster_theme|default('cosmic-gold') }}">
-            <div class="poster-orb"></div>
-            <div class="poster-top-badges">
-              <span class="badge-glass badge-gold">{{ movie.genre }}</span>
-              <span class="badge-glass">&#9733; {{ movie.imdb_score|default('8.8') }} &bull; {{ movie.rating }}</span>
-            </div>
-            <div class="poster-center-title">
-              <h3>{{ movie.title }}</h3>
-              <div class="poster-tagline">{{ movie.tagline }}</div>
-            </div>
-          </div>
-
-          <div class="movie-body">
-            <div class="movie-meta">
-              <span class="meta-tag">&#128205; {{ movie.location }}</span>
-              <span class="meta-tag">&#9201; {{ movie.duration }}</span>
-              <span class="meta-tag" style="color:#6ee7b7; border-color:rgba(16,185,129,0.3);">
-                {{ movie.next_showtime_available }} seats open
-              </span>
-            </div>
-
-            <div style="font-size:0.82rem; color:#e2e8f0; font-weight:600;">
-              &#127963; {{ movie.theater_name }}
-            </div>
-
-            <p class="movie-desc">{{ movie.description }}</p>
-
-            <div class="showtime-chips">
-              {% for st in movie.showtimes %}
-                <a href="{{ url_for('movie_detail', movie_id=movie.movie_id, showtime=st) }}" class="showtime-chip">
-                  {{ st }}
-                </a>
-              {% endfor %}
-            </div>
-
-            <div class="movie-footer">
-              <div>
-                <span class="price-tag">${{ "%.2f"|format(movie.price) }}</span>
-                <span class="price-sub">per standard seat</span>
-              </div>
-              <a href="{{ url_for('movie_detail', movie_id=movie.movie_id) }}" class="btn-magic" style="padding:10px 18px; font-size:0.86rem;">
-                Book 3D Seats &rarr;
-              </a>
-            </div>
-          </div>
-        </article>
-      {% endfor %}
-    </div>
-  {% else %}
-    <div class="filter-console" style="text-align:center; padding:54px 24px;" data-3d-reveal>
-      <div style="font-size:2.6rem; margin-bottom:10px;">&#127902;</div>
-      <h3 style="font-family:'Cinzel',serif; font-size:1.5rem; margin-bottom:8px;">No matching movies found</h3>
-      <p style="color:var(--text-secondary); margin-bottom:20px;">
-        Try clearing your search query or selecting a different city or genre.
-      </p>
-      <a href="{{ url_for('index') }}" class="btn-magic">Show All Movies</a>
+<!-- =====================================================================
+     STAGE 2: PAN-INDIAN MOVIES & PAGE DESIGN + 3D CLOUD BOOKING
+     ===================================================================== -->
+<div class="content-shell">
+  {% if aws_error %}
+    <div class="flash-card flash-warning" data-3d-reveal>
+      <span><strong>AWS Connection Notice:</strong> {{ aws_error }}</span>
     </div>
   {% endif %}
-</section>
+
+  <!-- Hero Banner with Live Indian Rates Overview (First Folder Design) -->
+  <section class="hero-panel glass-card" data-3d-reveal>
+    <div class="hero-text">
+      <div class="hero-badges">
+        <span class="badge-gold">&#127470;&#127475; BHARAT BOX OFFICE LIVE</span>
+        <span class="badge-cyan">&#127916; 3D Auditorium &amp; Live Seats</span>
+        <span class="badge-emerald">&#8377; Indian GST &amp; UPI Enabled</span>
+      </div>
+      <h2>Pan-Indian Blockbusters &amp; Real Theater Rates</h2>
+      <p>
+        Experience India’s biggest Pan-Indian releases across Telugu, Hindi, Tamil, Kannada &amp; Malayalam
+        with real movie posters, live Indian multiplex pricing in <strong>INR (&#8377;)</strong>, and interactive 3D seat selection.
+      </p>
+    </div>
+
+    <div class="rate-legend-card">
+      <div class="rate-legend-title">Standard Indian Ticket Tiers (<span id="legend-city">{{ active_city }}</span>)</div>
+      <div class="rate-tiers-row">
+        <div class="tier-chip silver">
+          <span class="tier-name">Silver (A&ndash;C)</span>
+          <span class="tier-price" id="legend-silver">&#8377;{{ tier_legend.silver_min }} &ndash; &#8377;{{ tier_legend.silver_max }}</span>
+        </div>
+        <div class="tier-chip gold">
+          <span class="tier-name">Gold Exec (D&ndash;F)</span>
+          <span class="tier-price" id="legend-gold">&#8377;{{ tier_legend.gold_min }} &ndash; &#8377;{{ tier_legend.gold_max }}</span>
+        </div>
+        <div class="tier-chip platinum">
+          <span class="tier-name">Platinum Recliner (G&ndash;H)</span>
+          <span class="tier-price" id="legend-platinum">&#8377;{{ tier_legend.platinum_min }} &ndash; &#8377;{{ tier_legend.platinum_max }}</span>
+        </div>
+      </div>
+      <div class="gst-note">Indian GST: 12% (&le; &#8377;100) / 18% (&gt; &#8377;100) &bull; UPI, RuPay &amp; Amazon SNS E-Tickets</div>
+    </div>
+  </section>
+
+  <!-- Filters & Search -->
+  <section class="filter-bar" data-3d-reveal>
+    <div class="language-pills" id="language-filters" role="tablist" aria-label="Filter by Indian Language">
+      <button class="filter-pill {% if active_language == 'ALL' %}active{% endif %}" data-lang="ALL" type="button">All Pan-India</button>
+      {% for lang in languages %}
+        <button class="filter-pill {% if active_language == lang %}active{% endif %}" data-lang="{{ lang }}" type="button">{{ lang }}</button>
+      {% endfor %}
+    </div>
+    <div class="search-box">
+      <span>&#128269;</span>
+      <input
+        id="movie-search"
+        type="search"
+        value="{{ active_query }}"
+        placeholder="Search Pushpa 2, Kalki, RRR, KGF, Prabhas..."
+        aria-label="Search Pan-Indian movies"
+      />
+    </div>
+  </section>
+
+  <!-- Real Pan-Indian Movies Poster Grid -->
+  <section id="movies-grid" class="movies-grid" aria-live="polite">
+    {% for movie in movies %}
+      <article
+        class="movie-card"
+        data-3d-reveal
+        data-movie-id="{{ movie.movie_id }}"
+        data-title="{{ movie.title }}"
+        data-cast="{{ movie.cast }}"
+        data-director="{{ movie.director }}"
+        data-industry="{{ movie.industry }}"
+        data-languages="{{ movie.languages|join(',') }}"
+        data-silver="{{ movie.rates.silver }}"
+        data-gold="{{ movie.rates.gold }}"
+        data-platinum="{{ movie.rates.platinum }}"
+      >
+        <div class="card-glare"></div>
+
+        <div class="poster-frame">
+          <img
+            src="{{ movie.poster_url }}"
+            data-fallback-src="{{ movie.fallback_poster_url }}"
+            data-title="{{ movie.title }}"
+            data-industry="{{ movie.industry }}"
+            alt="{{ movie.title }} Real Official Poster"
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            onerror="handlePosterFallback(this)"
+          />
+          <span class="poster-rating">&#9733; {{ movie.imdb_score }} ({{ movie.votes }})</span>
+          <span class="poster-cert">{{ movie.certificate }}</span>
+          <span class="poster-price-pill">From &#8377;{{ movie.display_rates.silver }}</span>
+        </div>
+
+        <div class="movie-info">
+          <div class="movie-industry">{{ movie.industry }} &bull; {{ movie.year }}</div>
+          <h3 class="movie-title">{{ movie.title }}</h3>
+          <div class="movie-langs">{{ movie.languages|join(', ') }}</div>
+          <div class="movie-formats">
+            {% for fmt in movie.formats %}
+              <span class="format-tag">{{ fmt }}</span>
+            {% endfor %}
+          </div>
+          <a
+            href="{{ url_for('movie_detail', movie_id=movie.movie_id, city=active_city) }}"
+            class="btn-book"
+          >
+            Book Tickets &bull; &#8377;{{ movie.display_rates.silver }}&ndash;&#8377;{{ movie.display_rates.platinum }}
+          </a>
+        </div>
+      </article>
+    {% endfor %}
+  </section>
+
+  <div id="empty-filter-msg" class="glass-card hidden" style="padding:30px; text-align:center; color:#cbd5e1;">
+    No Pan-Indian movies match your filter.
+  </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
-  // ================= 1. 3D WEBGL THEATER AISLE FLY-THROUGH INTRO =================
-  (function initTheaterIntro() {
-    const overlay = document.getElementById("theater-intro-overlay");
-    const canvas = document.getElementById("intro-theater-canvas");
-    const enterBtn = document.getElementById("enter-cinema-btn");
-    const skipBtn = document.getElementById("skip-intro-btn");
+  // Reliable poster fallback (local cache -> Wikipedia -> crisp SVG)
+  function handlePosterFallback(img) {
+    const stage = parseInt(img.dataset.fbStage || "0", 10);
+    if (stage === 0 && img.dataset.fallbackSrc) {
+      img.dataset.fbStage = "1";
+      img.src = img.dataset.fallbackSrc;
+      return;
+    }
+    img.onerror = null;
+    const title = (img.dataset.title || "Movie Magic").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const ind = (img.dataset.industry || "Pan-India").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="600" viewBox="0 0 400 600">
+      <defs>
+        <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1b1440"/>
+          <stop offset="55%" stop-color="#4c0d24"/>
+          <stop offset="100%" stop-color="#0b0f1f"/>
+        </linearGradient>
+      </defs>
+      <rect width="400" height="600" fill="url(#g)"/>
+      <circle cx="200" cy="220" r="105" fill="rgba(245,196,81,0.16)" stroke="#f5c451" stroke-width="2"/>
+      <text x="200" y="232" text-anchor="middle" fill="#f5c451" font-family="Georgia,serif" font-size="44" font-weight="bold">&#9733;</text>
+      <text x="200" y="395" text-anchor="middle" fill="#ffffff" font-family="Georgia,serif" font-size="22" font-weight="bold">${title}</text>
+      <text x="200" y="432" text-anchor="middle" fill="#94a3b8" font-family="sans-serif" font-size="14">${ind}</text>
+    </svg>`;
+    img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+  }
+
+  // =========================================================================
+  // 1. REALISTIC CINEMA AUDITORIUM INTRO (FROM FIRST FOLDER)
+  // =========================================================================
+  (function initIntroStage() {
+    const introStage = document.getElementById("intro-stage");
+    const introScreen = document.getElementById("intro-screen");
+    const seatsContainer = document.getElementById("intro-seats-container");
     const progressFill = document.getElementById("intro-progress-fill");
+    const enterBtn = document.getElementById("enter-cinema-btn");
+    const replayBtn = document.getElementById("replay-intro-btn");
+    if (!introStage || !introScreen || !seatsContainer) return;
 
-    let introRaf = null;
-    let introTimer = null;
-    let renderer = null;
+    let introTimers = [];
+    let progressInterval = null;
 
-    function finishIntro() {
-      sessionStorage.setItem("mm_intro_seen", "1");
-      overlay.classList.add("curtains-open");
-      setTimeout(() => {
-        overlay.classList.add("hidden-intro");
-        if (introRaf) cancelAnimationFrame(introRaf);
-      }, 650);
-      if (introTimer) clearInterval(introTimer);
+    function buildRealisticSeats() {
+      seatsContainer.innerHTML = "";
+      const rows = [
+        { label: "A", count: 10, vip: false, scale: 0.84 },
+        { label: "B", count: 12, vip: false, scale: 0.91 },
+        { label: "C", count: 14, vip: false, scale: 0.98 },
+        { label: "D", count: 14, vip: true, scale: 1.05 },
+        { label: "E", count: 16, vip: true, scale: 1.12 },
+      ];
+
+      rows.forEach((row) => {
+        const rowEl = document.createElement("div");
+        rowEl.className = "seat-row-3d-intro";
+        rowEl.style.transform = `scale(${row.scale})`;
+
+        const leftBadge = document.createElement("span");
+        leftBadge.className = "row-badge-3d";
+        leftBadge.textContent = row.label;
+        rowEl.appendChild(leftBadge);
+
+        const half = Math.floor(row.count / 2);
+        for (let i = 0; i < row.count; i++) {
+          if (i === half) {
+            const aisle = document.createElement("div");
+            aisle.className = "aisle-gap-intro";
+            rowEl.appendChild(aisle);
+          }
+          const seat = document.createElement("div");
+          seat.className = `real-seat${row.vip ? " vip" : ""}`;
+          seat.innerHTML = `
+            <div class="headrest"></div>
+            <div class="backrest"></div>
+            <div class="cushion"></div>
+            <div class="arm-left"></div>
+            <div class="arm-right"></div>
+          `;
+          rowEl.appendChild(seat);
+        }
+
+        const rightBadge = document.createElement("span");
+        rightBadge.className = "row-badge-3d";
+        rightBadge.textContent = row.label;
+        rowEl.appendChild(rightBadge);
+
+        seatsContainer.appendChild(rowEl);
+      });
     }
 
-    function startIntro(forceReplay) {
+    function animateWelcomeLetters() {
+      const spans = document.querySelectorAll(".welcome-title span");
+      spans.forEach((span, idx) => {
+        span.style.animation = "none";
+        void span.offsetWidth;
+        span.style.animation = `letterReveal 0.55s cubic-bezier(0.2, 0.9, 0.25, 1) ${0.65 + idx * 0.06}s forwards`;
+      });
+    }
+
+    function clearIntroTimers() {
+      introTimers.forEach((t) => clearTimeout(t));
+      introTimers = [];
+      if (progressInterval) {
+        clearInterval(progressInterval);
+        progressInterval = null;
+      }
+    }
+
+    function enterInnerExperience() {
+      clearIntroTimers();
+      sessionStorage.setItem("mm_intro_seen", "1");
+      introStage.classList.add("fade-out");
+      setTimeout(() => {
+        introStage.classList.add("hidden-intro");
+      }, 880);
+    }
+
+    function playIntro(forceReplay) {
       if (!forceReplay && sessionStorage.getItem("mm_intro_seen") === "1") {
-        overlay.classList.add("hidden-intro");
+        introStage.classList.add("hidden-intro");
         return;
       }
 
-      overlay.classList.remove("hidden-intro", "curtains-open");
-      setTimeout(() => overlay.classList.add("curtains-open"), 450);
+      clearIntroTimers();
+      buildRealisticSeats();
 
-      let progress = 0;
-      if (introTimer) clearInterval(introTimer);
-      introTimer = setInterval(() => {
-        progress += 2.2;
-        progressFill.style.width = `${Math.min(progress, 100)}%`;
-        if (progress >= 100) {
-          finishIntro();
+      introStage.classList.remove("hidden-intro", "fade-out");
+      introScreen.classList.remove("curtains-open");
+      progressFill.style.width = "0%";
+      animateWelcomeLetters();
+
+      introTimers.push(
+        setTimeout(() => {
+          introScreen.classList.add("curtains-open");
+        }, 280)
+      );
+
+      const rowEls = seatsContainer.querySelectorAll(".seat-row-3d-intro");
+      rowEls.forEach((rowEl, idx) => {
+        introTimers.push(
+          setTimeout(() => {
+            rowEl.classList.add("lit");
+          }, 480 + idx * 240)
+        );
+      });
+
+      const duration = 5200;
+      const start = Date.now();
+      progressInterval = setInterval(() => {
+        const pct = Math.min(100, ((Date.now() - start) / duration) * 100);
+        progressFill.style.width = `${pct.toFixed(1)}%`;
+        if (pct >= 100) {
+          clearInterval(progressInterval);
+          progressInterval = null;
         }
-      }, 100);
+      }, 60);
 
-      if (typeof THREE === "undefined") return;
-
-      const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(0x06060d, 0.025);
-
-      const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 200);
-      camera.position.set(0, 4.5, 28);
-
-      if (!renderer) {
-        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-      }
-      renderer.setSize(window.innerWidth, window.innerHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-      // Clear previous objects on replay
-      while (scene.children.length > 0) scene.remove(scene.children[0]);
-
-      // Lighting
-      scene.add(new THREE.AmbientLight(0x281b3a, 1.4));
-      const screenLight = new THREE.PointLight(0xf5c518, 3.2, 55);
-      screenLight.position.set(0, 6, -16);
-      scene.add(screenLight);
-
-      const crimsonLight = new THREE.PointLight(0xe11d48, 2.2, 45);
-      crimsonLight.position.set(0, 10, 12);
-      scene.add(crimsonLight);
-
-      // Red Carpet Aisle
-      const aisle = new THREE.Mesh(
-        new THREE.PlaneGeometry(3.8, 52),
-        new THREE.MeshStandardMaterial({ color: 0x7f1030, roughness: 0.65 })
-      );
-      aisle.rotation.x = -Math.PI / 2;
-      aisle.position.set(0, 0.02, 2);
-      scene.add(aisle);
-
-      // Golden Aisle Step Strips
-      const stripMat = new THREE.MeshBasicMaterial({ color: 0xf5c518 });
-      for (let z = -14; z <= 22; z += 3) {
-        [-1.9, 1.9].forEach((x) => {
-          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 1.6), stripMat);
-          strip.position.set(x, 0.06, z);
-          scene.add(strip);
-        });
-      }
-
-      // 3D Cinema Seat Rows (Left & Right of Aisle)
-      const seatMat = new THREE.MeshStandardMaterial({ color: 0x9f1239, roughness: 0.5, metalness: 0.15 });
-      const goldTrimMat = new THREE.MeshStandardMaterial({ color: 0xf5c518, metalness: 0.8, roughness: 0.25 });
-
-      for (let r = 0; r < 8; r++) {
-        const zPos = -10 + r * 3.8;
-        const yElevation = r * 0.28;
-        [-1, 1].forEach((side) => {
-          for (let c = 0; c < 5; c++) {
-            const xPos = side * (3.2 + c * 1.45);
-            const seatGroup = new THREE.Group();
-            const base = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.45, 1.0), seatMat);
-            const back = new THREE.Mesh(new THREE.BoxGeometry(1.05, 1.35, 0.28), seatMat);
-            back.position.set(0, 0.65, 0.36);
-            const rim = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.08, 0.3), goldTrimMat);
-            rim.position.set(0, 1.34, 0.36);
-            seatGroup.add(base, back, rim);
-            seatGroup.position.set(xPos, yElevation + 0.3, zPos);
-            scene.add(seatGroup);
-          }
-        });
-      }
-
-      // Glowing Curved IMAX Screen at the Front
-      const screenGeo = new THREE.CylinderGeometry(18, 18, 11, 32, 1, true, Math.PI * 0.78, Math.PI * 0.44);
-      const screenMat = new THREE.MeshBasicMaterial({
-        color: 0xffd966,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.26
-      });
-      const screenMesh = new THREE.Mesh(screenGeo, screenMat);
-      screenMesh.position.set(0, 6.2, -3);
-      scene.add(screenMesh);
-
-      // Screen Frame Border
-      const frameGeo = new THREE.BoxGeometry(19, 10.5, 0.4);
-      const frameEdges = new THREE.EdgesGeometry(frameGeo);
-      const frameWire = new THREE.LineSegments(frameEdges, new THREE.LineBasicMaterial({ color: 0xf5c518 }));
-      frameWire.position.set(0, 6.2, -19);
-      scene.add(frameWire);
-
-      // Volumetric Projector Beam Cone
-      const beamGeo = new THREE.ConeGeometry(8.5, 36, 28, 1, true);
-      const beamMat = new THREE.MeshBasicMaterial({
-        color: 0xffe58f,
-        transparent: true,
-        opacity: 0.075,
-        side: THREE.DoubleSide,
-        blending: THREE.AdditiveBlending
-      });
-      const beam = new THREE.Mesh(beamGeo, beamMat);
-      beam.rotation.x = Math.PI / 2;
-      beam.position.set(0, 7.2, -1);
-      scene.add(beam);
-
-      // Floating Golden Dust Motes in Projector Light
-      const dustCount = 260;
-      const dustPos = new Float32Array(dustCount * 3);
-      for (let i = 0; i < dustCount; i++) {
-        dustPos[i * 3] = (Math.random() - 0.5) * 24;
-        dustPos[i * 3 + 1] = Math.random() * 13;
-        dustPos[i * 3 + 2] = (Math.random() - 0.5) * 38;
-      }
-      const dustGeo = new THREE.BufferGeometry();
-      dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPos, 3));
-      const dustPoints = new THREE.Points(
-        dustGeo,
-        new THREE.PointsMaterial({ color: 0xffe58f, size: 0.16, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending })
-      );
-      scene.add(dustPoints);
-
-      let camZ = 28;
-      let camMouseX = 0, camMouseY = 0;
-      overlay.onmousemove = (e) => {
-        camMouseX = (e.clientX / window.innerWidth - 0.5) * 2.5;
-        camMouseY = (e.clientY / window.innerHeight - 0.5) * 1.4;
-      };
-
-      function animateTheater() {
-        if (overlay.classList.contains("hidden-intro")) return;
-        introRaf = requestAnimationFrame(animateTheater);
-        camZ += (2.5 - camZ) * 0.018;
-        camera.position.z = camZ;
-        camera.position.x += (camMouseX - camera.position.x) * 0.05;
-        camera.position.y += (3.8 - camMouseY - camera.position.y) * 0.05;
-        camera.lookAt(0, 5.4, -18);
-        dustPoints.rotation.y += 0.0015;
-        beam.rotation.z += 0.003;
-        renderer.render(scene, camera);
-      }
-      animateTheater();
+      introTimers.push(setTimeout(enterInnerExperience, duration));
     }
 
-    enterBtn.addEventListener("click", finishIntro);
-    skipBtn.addEventListener("click", finishIntro);
-    window.replayTheaterIntro = () => startIntro(true);
-    startIntro(false);
+    enterBtn.addEventListener("click", enterInnerExperience);
+    if (replayBtn) {
+      replayBtn.addEventListener("click", () => playIntro(true));
+    }
+
+    const forceParam = new URLSearchParams(window.location.search).get("replay") === "1";
+    playIntro(forceParam);
   })();
 
-  // ================= 2. 3D TILT + GLARE ON MOVIE CARDS =================
-  document.querySelectorAll(".movie-card-3d").forEach((card) => {
+  // =========================================================================
+  // 2. 3D TILT + GLARE ON MOVIE CARDS (SECOND FOLDER ANIMATIONS)
+  // =========================================================================
+  document.querySelectorAll(".movie-card").forEach((card) => {
     card.addEventListener("mousemove", (e) => {
       const rect = card.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
       const centerX = rect.width / 2;
       const centerY = rect.height / 2;
-      const rotateX = ((y - centerY) / centerY) * -10;
-      const rotateY = ((x - centerX) / centerX) * 12;
+      const rotateX = ((y - centerY) / centerY) * -8;
+      const rotateY = ((x - centerX) / centerX) * 10;
 
-      card.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.03)`;
+      card.style.transform = `perspective(1200px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale(1.025)`;
       card.style.setProperty("--mx", `${(x / rect.width) * 100}%`);
       card.style.setProperty("--my", `${(y / rect.height) * 100}%`);
     });
@@ -1008,5 +1134,113 @@
       card.style.transform = "";
     });
   });
+
+  // =========================================================================
+  // 3. LIVE CITY MULTIPLIERS, LANGUAGE FILTER & INSTANT SEARCH
+  // =========================================================================
+  (function initCatalogControls() {
+    const THEATERS_BY_CITY = {{ theaters_by_city|tojson }};
+    const citySelect = document.getElementById("city-select");
+    const langBar = document.getElementById("language-filters");
+    const searchInput = document.getElementById("movie-search");
+    const cards = Array.from(document.querySelectorAll(".movie-card"));
+    const emptyMsg = document.getElementById("empty-filter-msg");
+    const legendCity = document.getElementById("legend-city");
+    const legendSilver = document.getElementById("legend-silver");
+    const legendGold = document.getElementById("legend-gold");
+    const legendPlatinum = document.getElementById("legend-platinum");
+
+    let activeLang = "{{ active_language }}";
+    let activeCity = citySelect ? citySelect.value : "{{ active_city }}";
+
+    function round5(n) {
+      return Math.round(n / 5) * 5;
+    }
+
+    function updateCityRates(city) {
+      activeCity = city;
+      const theaters = THEATERS_BY_CITY[city] || THEATERS_BY_CITY.Hyderabad;
+      const mult = (theaters[0] && theaters[0].multiplier) || 1.0;
+
+      const silvers = [];
+      const golds = [];
+      const plats = [];
+
+      cards.forEach((card) => {
+        const s = round5(parseFloat(card.dataset.silver) * mult);
+        const g = round5(parseFloat(card.dataset.gold) * mult);
+        const p = round5(parseFloat(card.dataset.platinum) * mult);
+        silvers.push(s);
+        golds.push(g);
+        plats.push(p);
+
+        const pill = card.querySelector(".poster-price-pill");
+        if (pill) pill.textContent = `From ₹${s}`;
+
+        const btn = card.querySelector(".btn-book");
+        if (btn) {
+          btn.textContent = `Book Tickets • ₹${s}–₹${p}`;
+          btn.href = `/movie/${encodeURIComponent(card.dataset.movieId)}?city=${encodeURIComponent(city)}`;
+        }
+      });
+
+      if (legendCity) legendCity.textContent = city;
+      if (silvers.length) {
+        legendSilver.textContent = `₹${Math.min(...silvers)} – ₹${Math.max(...silvers)}`;
+        legendGold.textContent = `₹${Math.min(...golds)} – ₹${Math.max(...golds)}`;
+        legendPlatinum.textContent = `₹${Math.min(...plats)} – ₹${Math.max(...plats)}`;
+      }
+    }
+
+    function applyFilters() {
+      const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const langs = (card.dataset.languages || "").split(",");
+        const langOk = activeLang === "ALL" || langs.includes(activeLang);
+        const haystack = [
+          card.dataset.title,
+          card.dataset.cast,
+          card.dataset.director,
+          card.dataset.industry,
+          card.dataset.languages,
+        ].join(" ").toLowerCase();
+        const searchOk = !q || haystack.includes(q);
+
+        const show = langOk && searchOk;
+        card.classList.toggle("hidden", !show);
+        if (show) visibleCount++;
+      });
+
+      if (emptyMsg) {
+        emptyMsg.classList.toggle("hidden", visibleCount > 0);
+      }
+    }
+
+    if (citySelect) {
+      citySelect.addEventListener("change", () => {
+        updateCityRates(citySelect.value);
+      });
+    }
+
+    if (langBar) {
+      langBar.addEventListener("click", (e) => {
+        const btn = e.target.closest(".filter-pill");
+        if (!btn) return;
+        langBar.querySelectorAll(".filter-pill").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        activeLang = btn.dataset.lang;
+        applyFilters();
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", applyFilters);
+    }
+
+    updateCityRates(activeCity);
+    applyFilters();
+  })();
 </script>
 {% endblock %}

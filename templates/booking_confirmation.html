@@ -17,6 +17,22 @@
     perspective: 1400px;
   }
 
+  .hero-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 16px;
+    border-radius: 999px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    color: #6ee7b7;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+  }
+
   .ticket-reveal-3d {
     margin: 28px auto;
     border-radius: 28px;
@@ -68,30 +84,32 @@
 <canvas id="confetti-canvas"></canvas>
 
 <div class="confirm-wrap">
-  <div class="hero-kicker" style="background:rgba(16,185,129,0.16); border-color:rgba(16,185,129,0.5); color:#6ee7b7;">
-    &#10003; Tickets Successfully Reserved in DynamoDB
+  <div class="hero-kicker">
+    &#10003; Tickets Successfully Reserved
   </div>
   <h1 style="font-family:'Cinzel',serif; font-size:clamp(2rem, 4vw, 3rem); font-weight:800; color:var(--gold-bright);">
     Enjoy the Show, {{ booking.user_name }}!
   </h1>
   <p style="color:#cbd5e1; margin-top:8px;">
     {% if sns_sent %}
-      An official confirmation email has been dispatched via <strong>Amazon SNS</strong> to <strong>{{ booking.user_email }}</strong>.
+      An official confirmation alert has been dispatched via <strong>Amazon SNS</strong> to <strong>{{ booking.user_email }}</strong>.
     {% else %}
-      Your booking is saved in DynamoDB! Configure <code>SNS_TOPIC_ARN</code> and confirm your email subscription to receive live SNS email alerts.
+      Your booking is saved! Configure <code>SNS_TOPIC_ARN</code> and confirm your email subscription to receive live SNS email alerts.
     {% endif %}
   </p>
 
   <div class="ticket-reveal-3d" id="confirm-ticket-3d">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
       <div>
-        <span class="badge-glass badge-gold">OFFICIAL 3D E-TICKET</span>
+        <span class="badge-glass badge-gold">
+          OFFICIAL INDIAN E-TICKET{% if booking.language %} &bull; {{ booking.language }}{% endif %}{% if booking.cinema_format %} &bull; {{ booking.cinema_format }}{% endif %}
+        </span>
         <h2 style="font-family:'Cinzel',serif; font-size:1.75rem; color:#fff; margin-top:10px;">
           {{ booking.movie_title }}
         </h2>
       </div>
       <div style="text-align:right;">
-        <div class="t-label">Booking Reference</div>
+        <div class="t-label">PNR / Booking Reference</div>
         <div style="font-family:'JetBrains Mono',monospace; font-size:1.3rem; font-weight:800; color:var(--gold-primary);">
           {{ booking.booking_id }}
         </div>
@@ -102,13 +120,13 @@
 
     <div class="ticket-grid">
       <div>
-        <div class="t-label">Location &amp; Theater</div>
+        <div class="t-label">City &amp; Multiplex</div>
         <div class="t-val">{{ booking.theater_name }}</div>
-        <div style="font-size:0.84rem; color:#94a3b8;">{{ booking.location }}</div>
+        <div style="font-size:0.84rem; color:#94a3b8;">{{ booking.location }}{% if booking.theater_screen %} &bull; {{ booking.theater_screen }}{% endif %}</div>
       </div>
       <div>
         <div class="t-label">Showtime</div>
-        <div class="t-val" style="color:var(--gold-bright);">{{ booking.showtime }}</div>
+        <div class="t-val" style="color:var(--gold-bright);">{{ booking.showtime }} IST</div>
       </div>
       <div>
         <div class="t-label">Reserved Seats ({{ booking.seat_count }})</div>
@@ -117,10 +135,13 @@
         </div>
       </div>
       <div>
-        <div class="t-label">Total Paid</div>
+        <div class="t-label">Payable Total (incl. GST)</div>
         <div class="t-val" style="color:#6ee7b7; font-size:1.3rem;">
-          ${{ "%.2f"|format(booking.total_amount) }}
+          &#8377;{{ booking.total_amount|int if booking.total_amount == booking.total_amount|int else "%.2f"|format(booking.total_amount) }}
         </div>
+        {% if booking.payment_method %}
+          <div style="font-size:0.78rem; color:#94a3b8;">{{ booking.payment_method }}</div>
+        {% endif %}
       </div>
     </div>
   </div>
@@ -134,7 +155,6 @@
 
 {% block extra_js %}
 <script>
-  // Mouse-driven 3D tilt on confirmed ticket
   const ticket = document.getElementById("confirm-ticket-3d");
   if (ticket) {
     ticket.addEventListener("mousemove", (e) => {

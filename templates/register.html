@@ -26,6 +26,23 @@
     overflow: hidden;
   }
 
+  .auth-card-3d::before {
+    content: "";
+    position: absolute;
+    top: -60%;
+    left: -60%;
+    width: 220%;
+    height: 220%;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(245, 197, 24, 0.14) 60deg, transparent 120deg);
+    animation: rotateAura 10s linear infinite;
+    pointer-events: none;
+  }
+
+  @keyframes rotateAura {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(360deg); }
+  }
+
   .auth-inner {
     position: relative;
     z-index: 2;
@@ -69,6 +86,11 @@
     transform: translateY(-2px);
   }
 
+  .auth-input option {
+    background: #0b0e1f;
+    color: #fff;
+  }
+
   @media (max-width: 600px) {
     .field-grid { grid-template-columns: 1fr; }
   }
@@ -92,24 +114,21 @@
       <form method="POST" action="{{ url_for('register') }}">
         <div class="field-group">
           <label class="field-label" for="full_name">Full Name</label>
-          <input class="auth-input" type="text" id="full_name" name="full_name" placeholder="Jordan Taylor" required />
+          <input class="auth-input" type="text" id="full_name" name="full_name" placeholder="Arjun Reddy / Priya Sharma" required />
         </div>
 
         <div class="field-grid">
           <div class="field-group">
             <label class="field-label" for="email">Email Address</label>
-            <input class="auth-input" type="email" id="email" name="email" placeholder="jordan@example.com" required />
+            <input class="auth-input" type="email" id="email" name="email" placeholder="arjun@example.com" required />
           </div>
 
           <div class="field-group">
-            <label class="field-label" for="preferred_location">Preferred City</label>
+            <label class="field-label" for="preferred_location">Preferred Indian City</label>
             <select class="auth-input" id="preferred_location" name="preferred_location">
-              <option value="New York">New York</option>
-              <option value="Los Angeles">Los Angeles</option>
-              <option value="Chicago">Chicago</option>
-              <option value="San Francisco">San Francisco</option>
-              <option value="Austin">Austin</option>
-              <option value="Seattle">Seattle</option>
+              {% for c in cities %}
+                <option value="{{ c }}">{{ c }}</option>
+              {% endfor %}
             </select>
           </div>
         </div>

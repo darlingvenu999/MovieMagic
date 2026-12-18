@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}Movie Magic — 3D Luxury Cinema Booking{% endblock %}</title>
+  <title>{% block title %}Movie Magic • Pan-Indian Cinema &amp; 3D Cloud Booking{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <style>
     :root {
@@ -16,16 +16,20 @@
       --gold-bright: #ffe58f;
       --gold-primary: #f5c518;
       --gold-deep: #b8860b;
+      --gold: #f5c451;
+      --saffron: #ff7a18;
       --crimson-bright: #ff4d79;
       --crimson-primary: #e11d48;
       --crimson-deep: #7f1030;
       --cyan-glow: #38bdf8;
+      --cyan: #38bdf8;
       --violet-glow: #a855f7;
       --emerald-glow: #10b981;
+      --emerald: #10b981;
       --text-primary: #f8fafc;
       --text-secondary: #94a3b8;
-      --glass-bg: rgba(13, 16, 33, 0.72);
-      --glass-border: rgba(245, 197, 24, 0.22);
+      --glass-bg: rgba(9, 13, 28, 0.74);
+      --glass-border: rgba(255, 255, 255, 0.14);
       --shadow-3d: 0 25px 60px rgba(0, 0, 0, 0.75);
     }
 
@@ -40,7 +44,7 @@
     }
 
     body {
-      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      font-family: "Outfit", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
       background: radial-gradient(circle at 50% 0%, #171936 0%, #080914 48%, #040409 100%);
       color: var(--text-primary);
       min-height: 100vh;
@@ -48,7 +52,11 @@
       perspective: 1400px;
     }
 
-    /* Ambient WebGL 3D Canvas */
+    .hidden {
+      display: none !important;
+    }
+
+    /* Ambient WebGL 3D Canvas (Second Folder) */
     #ambient-3d-canvas {
       position: fixed;
       inset: 0;
@@ -56,7 +64,7 @@
       height: 100%;
       z-index: 0;
       pointer-events: none;
-      opacity: 0.85;
+      opacity: 0.88;
     }
 
     /* Volumetric Top Spotlight Haze */
@@ -91,26 +99,26 @@
     /* 3D Floating Glassmorphic Navbar */
     .navbar-wrap {
       position: sticky;
-      top: 14px;
+      top: 12px;
       z-index: 100;
-      padding: 0 24px;
+      padding: 0 22px;
       margin-bottom: 16px;
     }
 
     .navbar {
       max-width: 1340px;
       margin: 0 auto;
-      padding: 12px 24px;
+      padding: 12px 22px;
       border-radius: 20px;
-      background: linear-gradient(135deg, rgba(18, 21, 43, 0.86), rgba(9, 10, 22, 0.88));
+      background: linear-gradient(135deg, rgba(16, 20, 42, 0.88), rgba(7, 9, 20, 0.9));
       backdrop-filter: blur(22px);
       -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(245, 197, 24, 0.25);
+      border: 1px solid rgba(245, 197, 24, 0.24);
       box-shadow: 0 18px 45px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 16px;
+      gap: 14px;
       flex-wrap: wrap;
       transform-style: preserve-3d;
       transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease;
@@ -133,13 +141,13 @@
       width: 44px;
       height: 44px;
       border-radius: 13px;
-      background: linear-gradient(135deg, var(--gold-bright), var(--gold-primary) 55%, var(--crimson-primary));
+      background: linear-gradient(135deg, var(--saffron), var(--crimson-primary));
       display: grid;
       place-items: center;
       font-size: 20px;
-      color: #09090f;
+      color: #fff;
       font-weight: 800;
-      box-shadow: 0 0 24px rgba(245, 197, 24, 0.5), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+      box-shadow: 0 0 24px rgba(255, 122, 24, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.45);
       transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
       transform-style: preserve-3d;
     }
@@ -156,7 +164,7 @@
 
     .brand-title {
       font-family: "Cinzel", serif;
-      font-size: 1.25rem;
+      font-size: 1.2rem;
       font-weight: 800;
       letter-spacing: 2px;
       background: linear-gradient(90deg, #fff6d6, var(--gold-primary), #ffb703, #fff6d6);
@@ -167,8 +175,8 @@
     }
 
     .brand-sub {
-      font-size: 0.68rem;
-      letter-spacing: 2.5px;
+      font-size: 0.66rem;
+      letter-spacing: 2.2px;
       text-transform: uppercase;
       color: var(--text-secondary);
       margin-top: 2px;
@@ -179,23 +187,85 @@
       100% { background-position: 200% center; }
     }
 
+    .nav-center-group,
     .nav-links {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       flex-wrap: wrap;
+    }
+
+    .indian-server-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      font-size: 0.78rem;
+      color: #d1fae5;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 10px #34d399;
+      animation: livePulse 1.8s infinite;
+    }
+
+    .status-dot.demo {
+      background: var(--gold-primary);
+      box-shadow: 0 0 10px var(--gold-primary);
+    }
+
+    .ist-clock {
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .city-select-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 0.84rem;
+      color: #e2e8f0;
+    }
+
+    .city-select-wrap select {
+      background: transparent;
+      color: var(--gold-bright);
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .city-select-wrap select option {
+      background: #0d1226;
+      color: #f8fafc;
     }
 
     .nav-pill {
       position: relative;
-      padding: 9px 16px;
+      padding: 8px 14px;
       border-radius: 12px;
       text-decoration: none;
       color: #e2e8f0;
-      font-size: 0.9rem;
+      font-family: inherit;
+      font-size: 0.86rem;
       font-weight: 600;
       background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
       overflow: hidden;
       cursor: pointer;
@@ -222,50 +292,22 @@
       box-shadow: 0 8px 22px rgba(245, 197, 24, 0.18);
     }
 
-    .cloud-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-      background: rgba(56, 189, 248, 0.1);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      color: #7dd3fc;
-    }
-
-    .cloud-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #10b981;
-      box-shadow: 0 0 10px #10b981;
-      animation: livePulse 1.8s infinite;
-    }
-
-    .cloud-dot.demo {
-      background: var(--gold-primary);
-      box-shadow: 0 0 10px var(--gold-primary);
-    }
-
     @keyframes livePulse {
       0%, 100% { transform: scale(1); opacity: 1; }
       50% { transform: scale(1.45); opacity: 0.55; }
     }
 
     /* Signature 3D Animated Buttons */
-    .btn-magic, .btn-crimson, .btn-glass {
+    .btn-magic, .btn-crimson, .btn-glass, .btn-book {
       position: relative;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 9px;
-      padding: 12px 22px;
-      border-radius: 14px;
+      gap: 8px;
+      padding: 11px 20px;
+      border-radius: 13px;
       font-family: inherit;
-      font-size: 0.94rem;
+      font-size: 0.9rem;
       font-weight: 700;
       letter-spacing: 0.3px;
       text-decoration: none;
@@ -282,7 +324,14 @@
       box-shadow: 0 10px 28px rgba(245, 197, 24, 0.36), inset 0 1px 1px rgba(255, 255, 255, 0.8);
     }
 
-    .btn-magic::after, .btn-crimson::after, .btn-glass::after {
+    .btn-book {
+      width: 100%;
+      color: #fff;
+      background: linear-gradient(135deg, var(--saffron), #e11d48);
+      box-shadow: 0 10px 24px rgba(225, 29, 72, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-magic::after, .btn-crimson::after, .btn-glass::after, .btn-book::after {
       content: "";
       position: absolute;
       top: -50%;
@@ -295,7 +344,7 @@
       pointer-events: none;
     }
 
-    .btn-magic:hover::after, .btn-crimson:hover::after, .btn-glass:hover::after {
+    .btn-magic:hover::after, .btn-crimson:hover::after, .btn-glass:hover::after, .btn-book:hover::after {
       left: 130%;
     }
 
@@ -304,7 +353,13 @@
       box-shadow: 0 18px 38px rgba(245, 197, 24, 0.52), 0 0 24px rgba(255, 229, 143, 0.45);
     }
 
-    .btn-magic:active, .btn-crimson:active, .btn-glass:active {
+    .btn-book:hover {
+      transform: translateY(-3px) scale(1.02);
+      filter: brightness(1.08);
+      box-shadow: 0 16px 32px rgba(255, 122, 24, 0.45);
+    }
+
+    .btn-magic:active, .btn-crimson:active, .btn-glass:active, .btn-book:active {
       transform: translateY(1px) scale(0.97);
     }
 
@@ -337,8 +392,9 @@
     /* Flash Messages */
     .flash-stack {
       max-width: 1340px;
+      width: 100%;
       margin: 0 auto 16px;
-      padding: 0 24px;
+      padding: 0 22px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -374,11 +430,58 @@
       max-width: 1340px;
       width: 100%;
       margin: 0 auto;
-      padding: 12px 24px 72px;
+      padding: 8px 22px 68px;
       flex: 1;
     }
 
-    /* 3D Reveal Animation Class */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    .badge-glass {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(7, 8, 17, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(8px);
+      color: #fff;
+    }
+
+    .badge-gold {
+      background: rgba(245, 196, 81, 0.18);
+      border: 1px solid rgba(245, 196, 81, 0.5);
+      color: #fde68a;
+    }
+
+    .badge-cyan {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #bae6fd;
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.38);
+      color: #a7f3d0;
+    }
+
+    .meta-tag {
+      padding: 4px 9px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #cbd5e1;
+      font-size: 0.78rem;
+    }
+
+    /* 3D Reveal Animation Class (Second Folder) */
     [data-3d-reveal] {
       opacity: 0;
       transform: perspective(1000px) translateY(34px) rotateX(10deg) scale(0.96);
@@ -388,108 +491,6 @@
     [data-3d-reveal].revealed {
       opacity: 1;
       transform: perspective(1000px) translateY(0) rotateX(0deg) scale(1);
-    }
-
-    /* Poster 3D Art Themes (Zero external image dependency) */
-    .poster-art {
-      position: relative;
-      overflow: hidden;
-      transform-style: preserve-3d;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 18px;
-      background: #0d1021;
-    }
-
-    .poster-art::before {
-      content: "";
-      position: absolute;
-      inset: -30%;
-      opacity: 0.85;
-      animation: posterAurora 10s ease-in-out infinite alternate;
-      pointer-events: none;
-    }
-
-    .poster-art::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at 50% 35%, transparent 18%, rgba(5, 5, 11, 0.82) 100%);
-      pointer-events: none;
-    }
-
-    @keyframes posterAurora {
-      0% { transform: rotate(0deg) scale(1); }
-      100% { transform: rotate(18deg) scale(1.12); }
-    }
-
-    .theme-cosmic-gold::before {
-      background: radial-gradient(circle at 30% 25%, #f5c518 0%, transparent 45%),
-                  radial-gradient(circle at 75% 70%, #a855f7 0%, transparent 50%),
-                  linear-gradient(135deg, #090b1e, #1d153b);
-    }
-    .theme-crimson-noir::before {
-      background: radial-gradient(circle at 70% 25%, #e11d48 0%, transparent 48%),
-                  radial-gradient(circle at 25% 80%, #fb923c 0%, transparent 45%),
-                  linear-gradient(135deg, #16060d, #2b0a1c);
-    }
-    .theme-emerald-arcane::before {
-      background: radial-gradient(circle at 35% 30%, #10b981 0%, transparent 48%),
-                  radial-gradient(circle at 80% 75%, #f5c518 0%, transparent 45%),
-                  linear-gradient(135deg, #051916, #0d2a2d);
-    }
-    .theme-sapphire-hyper::before {
-      background: radial-gradient(circle at 70% 30%, #38bdf8 0%, transparent 50%),
-                  radial-gradient(circle at 20% 75%, #6366f1 0%, transparent 50%),
-                  linear-gradient(135deg, #050d24, #0f1f4b);
-    }
-    .theme-violet-dream::before {
-      background: radial-gradient(circle at 50% 28%, #c084fc 0%, transparent 48%),
-                  radial-gradient(circle at 25% 80%, #f472b6 0%, transparent 45%),
-                  linear-gradient(135deg, #140826, #28124d);
-    }
-    .theme-amber-classic::before {
-      background: radial-gradient(circle at 45% 30%, #f59e0b 0%, transparent 50%),
-                  radial-gradient(circle at 80% 75%, #b45309 0%, transparent 45%),
-                  linear-gradient(135deg, #1a1005, #2e1a08);
-    }
-    .theme-cyan-nebula::before {
-      background: radial-gradient(circle at 30% 30%, #22d3ee 0%, transparent 48%),
-                  radial-gradient(circle at 75% 75%, #3b82f6 0%, transparent 50%),
-                  linear-gradient(135deg, #04131e, #0a2540);
-    }
-    .theme-obsidian-gold::before {
-      background: radial-gradient(circle at 55% 25%, #ffd966 0%, transparent 42%),
-                  radial-gradient(circle at 20% 80%, #dc2626 0%, transparent 42%),
-                  linear-gradient(135deg, #09090d, #1f1712);
-    }
-
-    .poster-orb {
-      position: absolute;
-      top: 50%;
-      left: 50%;
-      width: 130px;
-      height: 130px;
-      border-radius: 50%;
-      transform: translate(-50%, -55%) translateZ(24px);
-      border: 1.5px solid rgba(255, 229, 143, 0.35);
-      box-shadow: 0 0 40px rgba(245, 197, 24, 0.25), inset 0 0 28px rgba(255, 255, 255, 0.14);
-      pointer-events: none;
-      animation: orbitSpin 14s linear infinite;
-    }
-
-    .poster-orb::after {
-      content: "";
-      position: absolute;
-      inset: 14px;
-      border-radius: 50%;
-      border: 1px dashed rgba(255, 255, 255, 0.32);
-    }
-
-    @keyframes orbitSpin {
-      from { transform: translate(-50%, -55%) translateZ(24px) rotate(0deg); }
-      to   { transform: translate(-50%, -55%) translateZ(24px) rotate(360deg); }
     }
 
     /* Click Sparkles */
@@ -515,10 +516,10 @@
       border-top: 1px solid rgba(245, 197, 24, 0.15);
       background: rgba(6, 7, 15, 0.85);
       backdrop-filter: blur(14px);
-      padding: 26px 24px;
+      padding: 24px 22px;
       text-align: center;
       color: var(--text-secondary);
-      font-size: 0.85rem;
+      font-size: 0.84rem;
     }
 
     .site-footer strong {
@@ -528,7 +529,8 @@
     @media (max-width: 768px) {
       .navbar-wrap { padding: 0 12px; top: 8px; }
       .navbar { padding: 12px 14px; }
-      .page-container { padding: 8px 14px 54px; }
+      .page-container { padding: 8px 12px 54px; }
+      .indian-server-pill { font-size: 0.72rem; }
     }
   </style>
   {% block extra_css %}{% endblock %}
@@ -541,36 +543,55 @@
     <div class="navbar-wrap">
       <nav class="navbar" id="main-navbar">
         <a href="{{ url_for('index') }}" class="brand">
-          <div class="brand-3d-emblem">&#9733;</div>
+          <div class="brand-3d-emblem">&#127916;</div>
           <div class="brand-text">
             <span class="brand-title">MOVIE MAGIC</span>
-            <span class="brand-sub">3D Cloud Cinema</span>
+            <span class="brand-sub">PAN-INDIAN CINEMA HUB</span>
           </div>
         </a>
 
-        <div class="nav-links">
-          <a href="{{ url_for('index') }}" class="nav-pill {% if request.endpoint == 'index' %}active{% endif %}">Now Showing</a>
-          {% if current_user %}
-            <a href="{{ url_for('bookings') }}" class="nav-pill {% if request.endpoint == 'bookings' %}active{% endif %}">My 3D Tickets</a>
-          {% endif %}
-          {% if request.endpoint == 'index' %}
-            <button type="button" class="nav-pill" onclick="window.replayTheaterIntro && window.replayTheaterIntro()">Replay 3D Intro</button>
-          {% endif %}
-          <span class="cloud-badge" title="AWS Integration Status">
-            <span class="cloud-dot {% if local_demo_mode %}demo{% endif %}"></span>
-            {% if local_demo_mode %}Local Demo Mode{% else %}AWS {{ aws_region }}{% endif %}
-          </span>
+        <div class="nav-center-group">
+          <div class="indian-server-pill" id="server-status-pill" title="Indian Cinema Server & AWS Mode">
+            <span class="status-dot {% if local_demo_mode %}demo{% endif %}"></span>
+            <span>&#127470;&#127475;</span>
+            <span id="server-label">
+              Indian Server: {{ aws_region }} ({% if local_demo_mode %}Local Demo{% else %}AWS Live{% endif %})
+            </span>
+            <span style="opacity:0.4;">|</span>
+            <span id="ist-clock" class="ist-clock">--:--:-- IST</span>
+          </div>
         </div>
 
         <div class="nav-links">
+          {% if request.endpoint == 'index' %}
+            <label class="city-select-wrap" for="city-select">
+              <span>&#128205; City:</span>
+              <select id="city-select" aria-label="Select Indian City">
+                {% for c in cities %}
+                  <option value="{{ c }}" {% if active_city == c %}selected{% endif %}>{{ c }}</option>
+                {% endfor %}
+              </select>
+            </label>
+          {% else %}
+            <a href="{{ url_for('index') }}" class="nav-pill">Now Showing</a>
+          {% endif %}
+
+          {% if request.endpoint == 'index' %}
+            <button type="button" id="replay-intro-btn" class="nav-pill">&#127917; Replay Intro</button>
+          {% endif %}
+
           {% if current_user %}
+            <a href="{{ url_for('bookings') }}" class="nav-pill {% if request.endpoint == 'bookings' %}active{% endif %}">
+              &#127903; My Tickets ({{ user_booking_count }})
+            </a>
             <span class="nav-pill" style="cursor:default; border-color: rgba(245,197,24,0.35); color: #ffe58f;">
               &#127915; {{ current_user.name }}
             </span>
-            <a href="{{ url_for('logout') }}" class="btn-glass" style="padding: 9px 16px; font-size: 0.85rem;">Sign Out</a>
+            <a href="{{ url_for('logout') }}" class="btn-glass" style="padding: 8px 15px; font-size: 0.84rem;">Sign Out</a>
           {% else %}
-            <a href="{{ url_for('login') }}" class="btn-glass" style="padding: 9px 18px; font-size: 0.88rem;">Sign In</a>
-            <a href="{{ url_for('register') }}" class="btn-magic" style="padding: 9px 18px; font-size: 0.88rem;">Join VIP</a>
+            <a href="{{ url_for('bookings') }}" class="nav-pill">&#127903; My Tickets</a>
+            <a href="{{ url_for('login') }}" class="btn-glass" style="padding: 8px 16px; font-size: 0.85rem;">Sign In</a>
+            <a href="{{ url_for('register') }}" class="btn-magic" style="padding: 8px 16px; font-size: 0.85rem;">Join VIP</a>
           {% endif %}
         </div>
       </nav>
@@ -594,12 +615,30 @@
     </main>
 
     <footer class="site-footer">
-      <strong>Movie Magic</strong> &mdash; Powered by Python Flask, Boto3, Amazon DynamoDB, Amazon SNS, AWS IAM &amp; Amazon EC2 (Gunicorn + Nginx).
+      <strong>Movie Magic Pan-Indian Cinema Hub</strong> &mdash; Powered by Python Flask, Boto3, Amazon DynamoDB, Amazon SNS, AWS IAM &amp; Amazon EC2 (Gunicorn + Nginx).
     </footer>
   </div>
 
   <script>
-    // 1. Ambient 3D WebGL Floating Golden Cinema Dust & Depth Rings
+    // Live IST Clock in Navbar
+    (function startISTClock() {
+      const clockEl = document.getElementById("ist-clock");
+      if (!clockEl) return;
+      function tickIST() {
+        const formatted = new Intl.DateTimeFormat("en-IN", {
+          timeZone: "Asia/Kolkata",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: true,
+        }).format(new Date());
+        clockEl.textContent = formatted + " IST";
+      }
+      tickIST();
+      setInterval(tickIST, 1000);
+    })();
+
+    // 1. Ambient 3D WebGL Floating Golden Cinema Dust & Depth Rings (Second Folder)
     (function initAmbient3D() {
       const canvas = document.getElementById("ambient-3d-canvas");
       if (!canvas || typeof THREE === "undefined") return;
@@ -612,7 +651,6 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-      // Floating Golden & Sapphire Cinema Particles
       const count = 420;
       const positions = new Float32Array(count * 3);
       const colors = new Float32Array(count * 3);
@@ -644,16 +682,15 @@
       const stars = new THREE.Points(geo, mat);
       scene.add(stars);
 
-      // Subtle Floating 3D Wireframe Cinema Lens Rings
       const ringGeo = new THREE.TorusGeometry(9, 0.04, 12, 64);
-      const ringMat = new THREE.MeshBasicMaterial({ color: 0xf5c518, transparent: true, opacity: 0.12 });
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xf5c518, transparent: true, opacity: 0.14 });
       const ring1 = new THREE.Mesh(ringGeo, ringMat);
       ring1.position.set(-14, 6, -12);
       scene.add(ring1);
 
       const ring2 = new THREE.Mesh(
         new THREE.TorusGeometry(12, 0.04, 12, 64),
-        new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.1 })
+        new THREE.MeshBasicMaterial({ color: 0xa855f7, transparent: true, opacity: 0.12 })
       );
       ring2.position.set(16, -7, -18);
       scene.add(ring2);
@@ -686,9 +723,9 @@
       animate();
     })();
 
-    // 2. 3D Scroll Reveal Observer
-    document.addEventListener("DOMContentLoaded", () => {
-      const revealEls = document.querySelectorAll("[data-3d-reveal]");
+    // 2. 3D Scroll Reveal Observer (Second Folder)
+    window.observe3DReveals = function observe3DReveals() {
+      const revealEls = document.querySelectorAll("[data-3d-reveal]:not(.revealed)");
       const observer = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
@@ -698,20 +735,24 @@
             }
           });
         },
-        { threshold: 0.08 }
+        { threshold: 0.06 }
       );
       revealEls.forEach((el, idx) => {
-        el.style.transitionDelay = `${Math.min(idx * 55, 350)}ms`;
+        el.style.transitionDelay = `${Math.min(idx * 50, 320)}ms`;
         observer.observe(el);
       });
+    };
 
-      // 3. Magnetic 3D Tilt + Click Sparkle Burst on Premium Buttons
-      document.querySelectorAll(".btn-magic, .btn-crimson, .btn-glass").forEach((btn) => {
+    // 3. Magnetic 3D Tilt + Click Sparkle Burst on Premium Buttons (Second Folder)
+    window.bindButtonEffects = function bindButtonEffects(root) {
+      (root || document).querySelectorAll(".btn-magic, .btn-crimson, .btn-glass, .btn-book").forEach((btn) => {
+        if (btn.dataset.fxBound === "1") return;
+        btn.dataset.fxBound = "1";
         btn.addEventListener("mousemove", (e) => {
           const rect = btn.getBoundingClientRect();
           const x = (e.clientX - rect.left) / rect.width - 0.5;
           const y = (e.clientY - rect.top) / rect.height - 0.5;
-          btn.style.transform = `translateY(-4px) scale(1.04) rotateX(${-y * 14}deg) rotateY(${x * 16}deg)`;
+          btn.style.transform = `translateY(-4px) scale(1.03) rotateX(${-y * 12}deg) rotateY(${x * 14}deg)`;
         });
         btn.addEventListener("mouseleave", () => {
           btn.style.transform = "";
@@ -720,6 +761,11 @@
           spawnButtonSparkles(e.clientX, e.clientY);
         });
       });
+    };
+
+    document.addEventListener("DOMContentLoaded", () => {
+      window.observe3DReveals();
+      window.bindButtonEffects(document);
     });
 
     function spawnButtonSparkles(x, y) {
